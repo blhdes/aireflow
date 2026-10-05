@@ -1,5 +1,8 @@
 // Shared business vocabulary. Safe to import from server and client code.
 
+export const USER_ROLES = ["customer", "installer", "admin"] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
 export const UNIT_TYPES = ["split", "multisplit", "conductos", "cassette"] as const;
 export type UnitType = (typeof UNIT_TYPES)[number];
 
@@ -43,4 +46,35 @@ export type InstallWindow = (typeof INSTALL_WINDOWS)[number];
 export const INSTALL_WINDOW_LABELS: Record<InstallWindow, string> = {
   manana: "Mañana, de 9:00 a 14:00",
   tarde: "Tarde, de 15:00 a 20:00",
+};
+
+export const INSTALLER_STATUSES = ["pendiente", "verificado", "suspendido"] as const;
+export type InstallerStatus = (typeof INSTALLER_STATUSES)[number];
+
+export const INSTALLER_STATUS_LABELS: Record<InstallerStatus, string> = {
+  pendiente: "Pendiente de verificación",
+  verificado: "Verificado",
+  suspendido: "Suspendido",
+};
+
+/**
+ * How the customer chooses the technician at checkout: let the platform pick
+ * (balanced), or pick one from the list sorted by reviews or by distance.
+ */
+export const INSTALLER_MODES = ["automatico", "valoracion", "cercania"] as const;
+export type InstallerMode = (typeof INSTALLER_MODES)[number];
+
+export const INSTALLER_MODE_COPY: Record<InstallerMode, { label: string; description: string }> = {
+  automatico: {
+    label: "Automático",
+    description: "Equilibra valoración, cercanía y carga de trabajo para darte el mejor técnico disponible.",
+  },
+  valoracion: {
+    label: "Mejor valorados",
+    description: "Elige entre los técnicos con mejores reseñas de clientes.",
+  },
+  cercania: {
+    label: "Más cercanos",
+    description: "Elige entre los técnicos que están más cerca de tu casa.",
+  },
 };

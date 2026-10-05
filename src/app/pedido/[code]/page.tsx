@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ReviewForm } from "@/components/review-form";
+import { requireSession } from "@/lib/auth";
 import { INSTALL_WINDOW_LABELS, ORDER_STATUS_COPY, ORDER_STATUSES } from "@/lib/domain";
 import { formatDateTime, formatEuros, formatIsoDate } from "@/lib/format";
 import { ORDER_CODE_PATTERN } from "@/lib/order-code";
@@ -27,21 +29,29 @@ async function OrderDetails({ params }: Pick<PageProps<"/pedido/[code]">, "param
   const { code } = await params;
   if (!ORDER_CODE_PATTERN.test(code)) notFound();
 
+  const session = await requireSession(`/pedido/${code}`);
   const order = await getOrderByCode(code);
   if (!order) notFound();
 
+  // Only the customer, the assigned technician and admins can see an order.
+  const isCustomer = order.userId === session.user.id;
+  const isAssignedInstaller = order.installer?.userId === session.user.id;
+  if (!isCustomer && !isAssignedInstaller && session.user.role !== "admin") notFound();
+
   const firstName = order.customerName.split(" ")[0];
+  const installed = order.status === "instalado" || order.status === "en_seguimiento";
 
   return (
     <div className="flex flex-col gap-10">
       <header className="flex max-w-2xl flex-col gap-3">
         <p className={eyebrow}>Pedido {order.code}</p>
         <h1 className="text-4xl font-semibold tracking-tight text-balance">
-          Gracias, {firstName}. Hemos recibido tu pedido.
+          {isCustomer ? `Gracias, ${firstName}. Hemos recibido tu pedido.` : `Pedido de ${order.customerName}`}
         </h1>
         <p className="text-pretty text-ink-soft">
-          Te llamaremos al {order.phone} para confirmar la fecha. Guarda esta página: es el historial
-          de tu equipo y aquí verás cada paso.
+          {isCustomer
+            ? "Te llamaremos para confirmar la fecha. Esta página es el historial de tu equipo: aquí verás cada paso."
+            : `Teléfono del cliente: ${order.phone}`}
         </p>
       </header>
 
@@ -51,6 +61,38 @@ async function OrderDetails({ params }: Pick<PageProps<"/pedido/[code]">, "param
             <h2 className={eyebrow}>Seguimiento</h2>
             <StatusTimeline status={order.status} />
           </section>
+
+          <section className="glass flex flex-col gap-4 rounded-3xl p-6 sm:p-8">
+            <h2 className={eyebrow}>Tu técnico</h2>
+            {order.installer ? (
+              <p className="text-sm text-ink-soft">
+                <Link
+                  href={`/instaladores/${order.installer.slug}`}
+                  className="font-medium text-ink underline underline-offset-4"
+                >
+                  {order.installer.businessName}
+                </Link>{" "}
+                ({order.installer.baseCity}) se encargará de la instalación y del seguimiento de tu equipo.
+              </p>
+            ) : (
+              <p className="text-sm text-ink-soft">
+                Estamos asignando un técnico de nuestra red en tu zona. Te avisaremos antes de la visita.
+              </p>
+            )}
+          </section>
+
+          {isCustomer && order.installer && installed && (
+            <section className="glass flex flex-col gap-4 rounded-3xl p-6 sm:p-8">
+              <h2 className={eyebrow}>Tu reseña</h2>
+              {order.review ? (
+                <p className="text-sm text-ink-soft">
+                  Gracias por valorar la instalación: {order.review.rating} de 5. «{order.review.comment}»
+                </p>
+              ) : (
+                <ReviewForm orderId={order.id} installerName={order.installer.businessName} />
+              )}
+            </section>
+          )}
 
           <section className="glass flex flex-col gap-4 rounded-3xl p-6 sm:p-8">
             <h2 className={eyebrow}>Asistencia</h2>

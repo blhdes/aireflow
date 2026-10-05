@@ -1,7 +1,17 @@
 import { relations } from "drizzle-orm";
 import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 // Relative import on purpose: drizzle-kit and the setup script don't resolve "@/".
-import { INSTALL_WINDOWS, ORDER_STATUSES, UNIT_TYPES } from "../lib/domain";
+import {
+  INSTALL_WINDOWS,
+  INSTALLER_MODES,
+  INSTALLER_STATUSES,
+  ORDER_STATUSES,
+  UNIT_TYPES,
+} from "../lib/domain";
+import { user } from "./auth-schema";
+
+// Users, sessions and accounts come from Better Auth (generated file).
+export * from "./auth-schema";
 
 /** Distributors we buy the equipment from. */
 export const providers = sqliteTable("providers", {
@@ -88,6 +98,11 @@ export const orders = sqliteTable("orders", {
   equipmentCents: integer("equipment_cents").notNull(),
   installCents: integer("install_cents").notNull(),
   totalCents: integer("total_cents").notNull(),
+  /** Customer account. Null only for orders placed before accounts existed. */
+  userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+  /** Null until a technician is assigned (no one covers the area yet). */
+  installerId: text("installer_id").references(() => installers.id, { onDelete: "set null" }),
+  installerMode: text("installer_mode", { enum: INSTALLER_MODES }),
 });
 
 /** Order lines keep a snapshot of names and prices at purchase time. */
@@ -114,6 +129,73 @@ export const orderItems = sqliteTable(
   (table) => [index("order_items_order_idx").on(table.orderId)],
 );
 
+/** Technicians who install and look after the equipment. One profile per user account. */
+export const installers = sqliteTable(
+  "installers",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .unique()
+      .references(() => user.id, { onDelete: "cascade" }),
+    slug: text("slug").notNull().unique(),
+    businessName: text("business_name").notNull(),
+    phone: text("phone").notNull(),
+    basePostalCode: text("base_postal_code").notNull(),
+    baseCity: text("base_city").notNull(),
+    /** How far from the base postal code they accept jobs. */
+    serviceRadiusKm: integer("service_radius_km").notNull(),
+    yearsExperience: integer("years_experience").notNull(),
+    /** Fluorinated gas handling certificate number, required by law to install AC in Spain. */
+    fgasCertificate: text("fgas_certificate").notNull(),
+    bio: text("bio").notNull(),
+    status: text("status", { enum: INSTALLER_STATUSES }).notNull().default("pendiente"),
+    /** Development sample data. Never shown as real. */
+    isDemo: integer("is_demo", { mode: "boolean" }).notNull().default(false),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("installers_status_idx").on(table.status)],
+);
+
+/** Photos of finished jobs that installers upload to their profile. */
+export const installerPhotos = sqliteTable(
+  "installer_photos",
+  {
+    id: text("id").primaryKey(),
+    installerId: text("installer_id")
+      .notNull()
+      .references(() => installers.id, { onDelete: "cascade" }),
+    /** Key in media storage, served at /media/<key>. */
+    storageKey: text("storage_key").notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    caption: text("caption").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("installer_photos_installer_idx").on(table.installerId)],
+);
+
+/** Only customers with a finished installation can review its technician. */
+export const reviews = sqliteTable(
+  "reviews",
+  {
+    id: text("id").primaryKey(),
+    installerId: text("installer_id")
+      .notNull()
+      .references(() => installers.id, { onDelete: "cascade" }),
+    /** One review per order. Null only for demo data. */
+    orderId: text("order_id")
+      .unique()
+      .references(() => orders.id, { onDelete: "set null" }),
+    authorName: text("author_name").notNull(),
+    rating: integer("rating").notNull(),
+    comment: text("comment").notNull(),
+    isDemo: integer("is_demo", { mode: "boolean" }).notNull().default(false),
+    createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  },
+  (table) => [index("reviews_installer_idx").on(table.installerId)],
+);
+
 export const providersRelations = relations(providers, ({ many }) => ({
   offers: many(offers),
 }));
@@ -127,8 +209,27 @@ export const offersRelations = relations(offers, ({ one }) => ({
   provider: one(providers, { fields: [offers.providerId], references: [providers.id] }),
 }));
 
-export const ordersRelations = relations(orders, ({ many }) => ({
+export const ordersRelations = relations(orders, ({ many, one }) => ({
   items: many(orderItems),
+  installer: one(installers, { fields: [orders.installerId], references: [installers.id] }),
+  customer: one(user, { fields: [orders.userId], references: [user.id] }),
+  review: one(reviews),
+}));
+
+export const installersRelations = relations(installers, ({ one, many }) => ({
+  user: one(user, { fields: [installers.userId], references: [user.id] }),
+  photos: many(installerPhotos),
+  reviews: many(reviews),
+  orders: many(orders),
+}));
+
+export const installerPhotosRelations = relations(installerPhotos, ({ one }) => ({
+  installer: one(installers, { fields: [installerPhotos.installerId], references: [installers.id] }),
+}));
+
+export const reviewsRelations = relations(reviews, ({ one }) => ({
+  installer: one(installers, { fields: [reviews.installerId], references: [installers.id] }),
+  order: one(orders, { fields: [reviews.orderId], references: [orders.id] }),
 }));
 
 export const orderItemsRelations = relations(orderItems, ({ one }) => ({

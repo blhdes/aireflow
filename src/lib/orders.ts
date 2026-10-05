@@ -1,5 +1,5 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { orders } from "@/db/schema";
 
@@ -7,9 +7,23 @@ import { orders } from "@/db/schema";
 export async function getOrderByCode(code: string) {
   const order = await db.query.orders.findFirst({
     where: eq(orders.code, code),
-    with: { items: true },
+    with: {
+      items: true,
+      review: true,
+      installer: {
+        columns: { id: true, userId: true, slug: true, businessName: true, baseCity: true, phone: true },
+      },
+    },
   });
   return order ?? null;
 }
 
 export type OrderWithItems = NonNullable<Awaited<ReturnType<typeof getOrderByCode>>>;
+
+export async function getOrdersForUser(userId: string) {
+  return db.query.orders.findMany({
+    where: eq(orders.userId, userId),
+    orderBy: [desc(orders.createdAt)],
+    with: { items: true },
+  });
+}

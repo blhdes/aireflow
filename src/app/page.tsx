@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
 import { defaultVariant, getCatalog, groupByFamily, installedPriceCents } from "@/lib/catalog";
+import { INSTALLER_MODE_COPY, INSTALLER_MODES } from "@/lib/domain";
 import { formatEuros } from "@/lib/format";
 import { servedProvincesText } from "@/lib/service-area";
 import { buttonStyles, container, eyebrow } from "@/lib/styles";
@@ -13,7 +14,7 @@ const STEPS = [
   },
   {
     title: "Un técnico lo instala",
-    text: "Un técnico certificado acude el día que elijas, instala el equipo y comprueba que todo funciona.",
+    text: "Eliges a tu técnico por valoración, por cercanía o dejas que lo asignemos. Acude el día que elijas y comprueba que todo funciona.",
   },
   {
     title: "Lo cuidamos de por vida",
@@ -98,6 +99,40 @@ export default async function HomePage() {
           {featured.map((family) => (
             <ProductCard key={family.family} family={family} />
           ))}
+        </div>
+      </section>
+
+      <section className={`${container} py-16`}>
+        <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+          <div className="flex flex-col items-start gap-4">
+            <p className={eyebrow}>Instaladores</p>
+            <h2 className="text-2xl font-semibold tracking-tight text-balance">
+              Tú eliges quién instala tu equipo
+            </h2>
+            <p className="text-pretty text-ink-soft">
+              Técnicos verificados, con fotos de sus trabajos y reseñas que solo pueden dejar clientes a
+              los que han instalado.
+            </p>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href="/instaladores" className={buttonStyles.glass}>
+                Ver instaladores
+              </Link>
+              <Link
+                href="/instaladores/alta"
+                className="text-sm text-ink-soft underline underline-offset-4 hover:text-ink"
+              >
+                ¿Eres instalador?
+              </Link>
+            </div>
+          </div>
+          <div className="grid gap-3">
+            {INSTALLER_MODES.map((mode) => (
+              <div key={mode} className="glass flex flex-col gap-1 rounded-3xl p-5">
+                <h3 className="font-medium tracking-tight">{INSTALLER_MODE_COPY[mode].label}</h3>
+                <p className="text-sm text-pretty text-ink-soft">{INSTALLER_MODE_COPY[mode].description}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

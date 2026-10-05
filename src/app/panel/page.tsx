@@ -1,0 +1,102 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { InstallerProfileForm } from "@/components/installer-profile-form";
+import { JobsList } from "@/components/panel/jobs-list";
+import { PhotoGrid } from "@/components/panel/photo-grid";
+import { PhotoUploader } from "@/components/photo-uploader";
+import { ReviewsList } from "@/components/reviews-list";
+import { requireSession } from "@/lib/auth";
+import { INSTALLER_STATUS_LABELS } from "@/lib/domain";
+import { getInstallerForUser } from "@/lib/installers";
+import { container, eyebrow } from "@/lib/styles";
+
+export const metadata: Metadata = { title: "Panel de instalador", robots: { index: false, follow: false } };
+
+export default function InstallerPanelPage() {
+  return (
+    <div className={`${container} pt-14`}>
+      <Suspense fallback={<div className="glass h-96 rounded-3xl opacity-60" aria-hidden="true" />}>
+        <PanelContent />
+      </Suspense>
+    </div>
+  );
+}
+
+const sectionStyles = "glass flex flex-col gap-6 rounded-3xl p-6 sm:p-8";
+
+async function PanelContent() {
+  const session = await requireSession("/panel");
+  const installer = await getInstallerForUser(session.user.id);
+  if (!installer) redirect("/instaladores/alta");
+
+  const isPublic = installer.status === "verificado";
+
+  return (
+    <div className="flex flex-col gap-10">
+      <header className="flex flex-col gap-3">
+        <p className={eyebrow}>Panel de instalador</p>
+        <h1 className="text-4xl font-semibold tracking-tight">{installer.businessName}</h1>
+        <p className="flex items-center gap-2 text-sm text-ink-soft">
+          <span
+            aria-hidden="true"
+            className={`size-2 rounded-full ${isPublic ? "bg-mist-deep" : "ring-1 ring-ink-faint ring-inset"}`}
+          />
+          {INSTALLER_STATUS_LABELS[installer.status]}
+          {isPublic && (
+            <>
+              {" · "}
+              <Link href={`/instaladores/${installer.slug}`} className="text-ink underline underline-offset-4">
+                Ver mi perfil público
+              </Link>
+            </>
+          )}
+        </p>
+        {installer.status === "pendiente" && (
+          <p className="max-w-2xl rounded-2xl bg-mist-wash px-4 py-3 text-sm">
+            Estamos revisando tu certificado de gases fluorados. Cuando lo verifiquemos, tu perfil será
+            público y empezarás a recibir instalaciones en tu zona. Mientras tanto, ve subiendo fotos de
+            tus trabajos.
+          </p>
+        )}
+      </header>
+
+      <section className={sectionStyles}>
+        <h2 className="text-xl font-semibold tracking-tight">Trabajos asignados</h2>
+        <JobsList jobs={installer.orders} />
+      </section>
+
+      <section className={sectionStyles}>
+        <h2 className="text-xl font-semibold tracking-tight">Fotos de tus trabajos</h2>
+        <PhotoGrid photos={installer.photos} />
+        <PhotoUploader />
+      </section>
+
+      <section className={sectionStyles}>
+        <h2 className="text-xl font-semibold tracking-tight">Reseñas</h2>
+        <ReviewsList
+          reviews={installer.reviews}
+          empty="Cuando termines instalaciones, los clientes podrán valorarte aquí."
+        />
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <h2 className="text-xl font-semibold tracking-tight">Tu perfil</h2>
+        <InstallerProfileForm
+          mode="update"
+          defaults={{
+            businessName: installer.businessName,
+            phone: installer.phone,
+            basePostalCode: installer.basePostalCode,
+            baseCity: installer.baseCity,
+            serviceRadiusKm: String(installer.serviceRadiusKm),
+            yearsExperience: String(installer.yearsExperience),
+            fgasCertificate: installer.fgasCertificate,
+            bio: installer.bio,
+          }}
+        />
+      </section>
+    </div>
+  );
+}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { getSession } from "@/lib/auth";
 import { getCartSummary } from "@/lib/cart";
 
 const navLink = "rounded-full px-3 py-2 text-sm text-ink-soft transition-colors hover:text-ink";
@@ -9,18 +10,21 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 px-4 pt-3 sm:px-6">
       <nav
         aria-label="Principal"
-        className="glass mx-auto flex h-14 max-w-6xl items-center justify-between rounded-2xl pr-2 pl-5"
+        className="glass mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 rounded-2xl pr-2 pl-5"
       >
-        <Link href="/" className="text-lg font-semibold tracking-tight">
-          aireflow
+        <Link href="/" aria-label="Aireflow, inicio" className="flex items-center text-ink">
+          <span aria-hidden="true" className="wordmark h-[21px]" />
         </Link>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5">
           <Link href="/catalogo" className={navLink}>
             Catálogo
           </Link>
-          <Link href="/#como-funciona" className={`${navLink} hidden sm:inline-flex`}>
-            Cómo funciona
+          <Link href="/instaladores" className={`${navLink} hidden sm:inline-flex`}>
+            Instaladores
           </Link>
+          <Suspense fallback={<AccountLinkView signedIn={false} />}>
+            <AccountLink />
+          </Suspense>
           <Suspense fallback={<CartLinkView count={0} />}>
             <CartLink />
           </Suspense>
@@ -30,7 +34,20 @@ export function SiteHeader() {
   );
 }
 
-// Reads the cart cookie, so it renders per request inside its own Suspense boundary.
+// These read cookies, so they render per request inside their own Suspense boundaries.
+async function AccountLink() {
+  const session = await getSession();
+  return <AccountLinkView signedIn={session !== null} />;
+}
+
+function AccountLinkView({ signedIn }: { signedIn: boolean }) {
+  return (
+    <Link href={signedIn ? "/cuenta" : "/entrar"} className={navLink}>
+      {signedIn ? "Cuenta" : "Entrar"}
+    </Link>
+  );
+}
+
 async function CartLink() {
   const cart = await getCartSummary();
   return <CartLinkView count={cart.unitCount} />;

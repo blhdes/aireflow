@@ -1,7 +1,9 @@
 import { z } from "zod";
-import { INSTALL_WINDOWS } from "./domain";
+import { INSTALL_WINDOWS, INSTALLER_MODES } from "./domain";
+import type { FormState } from "./form-state";
 import { isBookableDate } from "./install-dates";
 import { isServedPostalCode, servedProvincesText, SPANISH_POSTAL_CODE } from "./service-area";
+import { emailAddress, spanishPhone } from "./validators";
 
 export const CHECKOUT_FIELDS = [
   "name",
@@ -13,17 +15,13 @@ export const CHECKOUT_FIELDS = [
   "preferredDate",
   "installWindow",
   "notes",
+  "installerMode",
+  "installerId",
   "acceptTerms",
 ] as const;
 
 export type CheckoutField = (typeof CHECKOUT_FIELDS)[number];
-
-export type CheckoutState = {
-  /** What the customer typed, so the form can be refilled after an error. */
-  values?: Partial<Record<CheckoutField, string>>;
-  errors?: Partial<Record<CheckoutField, string[]>>;
-  message?: string;
-};
+export type CheckoutState = FormState<CheckoutField>;
 
 export const checkoutSchema = z.object({
   name: z
@@ -31,15 +29,8 @@ export const checkoutSchema = z.object({
     .trim()
     .min(3, "Escribe tu nombre y apellidos.")
     .max(80, "Máximo 80 caracteres."),
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .pipe(z.email("Escribe un email válido.").max(120, "Máximo 120 caracteres.")),
-  phone: z
-    .string()
-    .transform((value) => value.replace(/[\s.-]/g, ""))
-    .pipe(z.string().regex(/^(\+34)?[6789]\d{8}$/, "Escribe un teléfono español de 9 cifras.")),
+  email: emailAddress,
+  phone: spanishPhone,
   address: z
     .string()
     .trim()
@@ -60,5 +51,8 @@ export const checkoutSchema = z.object({
     .trim()
     .max(500, "Máximo 500 caracteres.")
     .transform((value) => value || null),
+  installerMode: z.enum(INSTALLER_MODES).catch("automatico"),
+  /** Empty when the platform assigns the technician automatically. */
+  installerId: z.string().max(64).transform((value) => value || null),
   acceptTerms: z.literal("on", "Necesitamos tu conformidad para gestionar el pedido."),
 });

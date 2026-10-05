@@ -12,17 +12,33 @@ Plataforma de compra de aire acondicionado con instalación incluida y seguimien
 
 ```bash
 npm install
+cp .env.example .env.local   # y rellena BETTER_AUTH_SECRET (openssl rand -base64 32)
 npm run dev
 ```
 
 `npm run dev` crea la base de datos y carga el catálogo antes de arrancar. Abre http://localhost:3000.
 
+Para probar instaladores en local: `npm run db:demo` carga 8 técnicos de demostración en Cataluña (marcados como demo en la web; el script se niega a funcionar fuera de la base local).
+
 ## Qué hay
 
 - Catálogo con filtros (tipo, superficie, orden) y una tarjeta por gama con sus potencias
 - Ficha de producto con fotos oficiales, ficha técnica oficial y ofertas de varios distribuidores
-- Carrito sin cuenta (cookie) y checkout validado: el código postal debe estar en la zona de servicio
-- Página de pedido con seguimiento, accesible con un código difícil de adivinar (`AF-XXXX-XXXX-XXXX`)
+- Cuentas de cliente (Better Auth, email y contraseña). El carrito funciona sin cuenta; para pedir hace falta entrar
+- Checkout validado: el código postal debe estar en la zona de servicio y el cliente elige técnico
+- Página de pedido con seguimiento, solo visible para el cliente, su técnico y administración
+- Instaladores: alta con certificado de gases fluorados, perfil público con fotos de trabajos y reseñas, panel con trabajos asignados
+- Reseñas verificadas: solo las puede dejar el cliente de una instalación terminada, una por pedido
+
+## Instaladores
+
+- **Alta:** `/instaladores/alta`. El perfil queda pendiente hasta verificar el certificado: `npm run installers:verify -- correo@ejemplo.com`.
+- **Elección del técnico** (`src/lib/installers.ts`), entre los verificados cuyo radio de trabajo cubre el código postal del cliente:
+  - *Mejor valorados:* media de reseñas ajustada (un técnico nuevo empieza en 4,2 y no en 0).
+  - *Más cercanos:* distancia entre códigos postales.
+  - *Automático:* 45 % valoración, 35 % cercanía, 20 % disponibilidad (trabajos pendientes), para repartir el trabajo.
+- **Fotos de trabajos:** se reducen a 1600 px en WebP y se borran los datos de ubicación. En local se guardan en `data/media`; antes de producción, pasar a un almacenamiento de objetos (por ejemplo Cloudflare R2).
+- **Distancias:** códigos postales de GeoNames (CC BY 4.0), en `src/data/postal-codes-es.ts`.
 
 ## Catálogo
 
@@ -39,6 +55,7 @@ npm run dev
 ## Próximos pasos
 
 - Pagos (Stripe)
-- Cuentas de cliente e historial de incidencias por equipo
-- Panel de técnicos y agenda de instalaciones
+- Envío de emails (verificación de cuenta, avisos de pedido) con un proveedor como Resend
+- Panel de administración (verificar instaladores, asignar pedidos sin técnico)
+- Historial de incidencias por equipo (averías, dudas, reparaciones)
 - Feeds de distribuidores (precio, stock, fotos)

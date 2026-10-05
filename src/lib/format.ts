@@ -53,3 +53,23 @@ export function formatDateTime(date: Date): string {
 export function pluralize(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`;
 }
+
+const oneDecimal = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** "4,8" */
+export function formatRating(rating: number): string {
+  return oneDecimal.format(rating);
+}
+
+/** "a 800 m", "a 4 km", "a 12 km" */
+export function formatDistance(km: number): string {
+  if (km < 1) return `a ${Math.max(100, Math.round((km * 1000) / 100) * 100)} m`;
+  return `a ${km < 10 ? decimal.format(Math.round(km * 10) / 10) : Math.round(km)} km`;
+}
+
+const monthYear = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric", timeZone: "Europe/Madrid" });
+
+/** "octubre de 2026" */
+export function formatMonthYear(date: Date): string {
+  return monthYear.format(date);
+}

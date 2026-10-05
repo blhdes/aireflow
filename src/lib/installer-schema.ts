@@ -1,0 +1,64 @@
+import { z } from "zod";
+import type { FormState } from "./form-state";
+import { SPANISH_POSTAL_CODE } from "./service-area";
+import { spanishPhone } from "./validators";
+
+export const INSTALLER_PROFILE_FIELDS = [
+  "businessName",
+  "phone",
+  "basePostalCode",
+  "baseCity",
+  "serviceRadiusKm",
+  "yearsExperience",
+  "fgasCertificate",
+  "bio",
+  "acceptTerms",
+] as const;
+
+export type InstallerProfileField = (typeof INSTALLER_PROFILE_FIELDS)[number];
+export type InstallerProfileState = FormState<InstallerProfileField>;
+
+export const installerProfileSchema = z.object({
+  businessName: z
+    .string()
+    .trim()
+    .min(2, "Escribe el nombre de tu empresa o tu nombre profesional.")
+    .max(80, "Máximo 80 caracteres."),
+  phone: spanishPhone,
+  basePostalCode: z.string().trim().regex(SPANISH_POSTAL_CODE, "Escribe un código postal válido de 5 cifras."),
+  baseCity: z.string().trim().min(2, "Escribe tu población.").max(60, "Máximo 60 caracteres."),
+  serviceRadiusKm: z.coerce
+    .number("Escribe los kilómetros.")
+    .int("Usa un número entero.")
+    .min(5, "Mínimo 5 km.")
+    .max(150, "Máximo 150 km."),
+  yearsExperience: z.coerce
+    .number("Escribe los años de experiencia.")
+    .int("Usa un número entero.")
+    .min(0, "No puede ser negativo.")
+    .max(60, "Máximo 60 años."),
+  fgasCertificate: z
+    .string()
+    .trim()
+    .min(4, "Escribe el número de tu certificado.")
+    .max(40, "Máximo 40 caracteres."),
+  bio: z
+    .string()
+    .trim()
+    .min(40, "Cuéntanos un poco más sobre tu trabajo (mínimo 40 caracteres).")
+    .max(800, "Máximo 800 caracteres."),
+});
+
+/** Signing up also requires accepting the platform terms. */
+export const installerSignupSchema = installerProfileSchema.extend({
+  acceptTerms: z.literal("on", "Necesitamos tu conformidad para revisar tu perfil."),
+});
+
+export const PHOTO_FIELDS = ["caption"] as const;
+export type PhotoUploadState = FormState<(typeof PHOTO_FIELDS)[number] | "photo">;
+
+export const photoCaptionSchema = z
+  .string()
+  .trim()
+  .min(3, "Describe brevemente el trabajo.")
+  .max(120, "Máximo 120 caracteres.");
