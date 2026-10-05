@@ -1,7 +1,8 @@
-// Sample installers for trying the site locally. The businesses, people and reviews are made up
-// (no name matched a real installer in the same town when checked in October 2026), but written
-// to read like the real thing. The site always labels them as demo data.
-// Job photos are public domain (CC0): see demo-photos/CREDITS.md.
+// Sample installers for trying the site locally: self-employed technicians and companies.
+// The businesses, people and reviews are made up (no name matched a real installer in the same
+// town when checked in October 2026), but written to read like the real thing. The site always
+// labels them as demo data. Photos, faces and logos: see demo-photos/CREDITS.md.
+import type { InstallerKind } from "../src/lib/domain";
 
 export type DemoReview = {
   /** First name and initial, the way real reviews are shown. */
@@ -17,7 +18,11 @@ export type DemoPhoto = {
 };
 
 export type DemoInstaller = {
+  kind: InstallerKind;
+  /** The person's name for the self-employed, the company's name otherwise. */
   businessName: string;
+  /** Profile photo (people) or logo (companies), in scripts/demo-photos/avatars/. */
+  avatar: string;
   /** Account holder, never shown publicly. */
   ownerName: string;
   email: string;
@@ -34,7 +39,9 @@ export type DemoInstaller = {
 
 export const DEMO_INSTALLERS: DemoInstaller[] = [
   {
+    kind: "empresa",
     businessName: "Climatització Vilaró",
+    avatar: "climatitzacio-vilaro.webp",
     ownerName: "Pere Vilaró",
     email: "pere@climatitzaciovilaro.test",
     postalCode: "08012",
@@ -83,11 +90,12 @@ Me especializo en pisos antiguos, donde casi nunca hay preinstalación. Antes de
     photos: [
       { file: "split-dormitorio.webp", caption: "Split en un dormitorio, con la tubería aislada hasta el patio de luces" },
       { file: "exterior-soportes-patio.webp", caption: "Unidad exterior sobre soportes en un patio interior de Gràcia" },
-      { file: "termostato-conductos.webp", caption: "Termostato de un equipo de conductos, programado junto al cliente" },
     ],
   },
   {
+    kind: "empresa",
     businessName: "Fred i Calor Sants",
+    avatar: "fred-i-calor-sants.webp",
     ownerName: "Rubén Ortega",
     email: "ruben@fredicalorsants.test",
     postalCode: "08014",
@@ -120,10 +128,15 @@ Damos una fecha cerrada y la cumplimos. Si el día de la instalación aparece al
         comment: "Nos aconsejaron dónde poner la unidad exterior para no tener problemas con la comunidad.",
       },
     ],
-    photos: [],
+    photos: [
+      { file: "mando-split.webp", caption: "Repaso del mando con la clienta al terminar la instalación" },
+      { file: "ventilador-cinco-palas.webp", caption: "Ventilador de techo de cinco palas en un salón de Hostafrancs" },
+    ],
   },
   {
+    kind: "empresa",
     businessName: "Instal·lacions Rifà",
+    avatar: "installacions-rifa.webp",
     ownerName: "Jaume Rifà",
     email: "jaume@installacionsrifa.test",
     postalCode: "08301",
@@ -186,7 +199,9 @@ Hacemos nosotros mismos la visita previa y el montaje, sin subcontratas. Muchos 
     ],
   },
   {
-    businessName: "Clima Sallarès",
+    kind: "autonomo",
+    businessName: "Laia Sallarès",
+    avatar: "laia-sallares.webp",
     ownerName: "Laia Sallarès",
     email: "laia@climasallares.test",
     postalCode: "08201",
@@ -224,10 +239,13 @@ Dejo cada instalación documentada: fotos del montaje, comprobaciones de la pues
     photos: [
       { file: "exterior-conductos-casa.webp", caption: "Unidad exterior de conductos en una casa de Sant Quirze del Vallès" },
       { file: "revision-exterior-comercio.webp", caption: "Revisión anual de la unidad exterior de un comercio de Sabadell" },
+      { file: "ventilador-luz-calida.webp", caption: "Ventilador de techo con luz en un dormitorio de Terrassa" },
     ],
   },
   {
-    businessName: "Prats Clima",
+    kind: "autonomo",
+    businessName: "Nil Prats",
+    avatar: "nil-prats.webp",
     ownerName: "Nil Prats",
     email: "nil@pratsclima.test",
     postalCode: "08901",
@@ -238,10 +256,14 @@ Dejo cada instalación documentada: fotos del montaje, comprobaciones de la pues
 
 Instalo splits de pared y hago la puesta en marcha completa contigo delante. Acabo de empezar en Aireflow, así que todavía no tengo reseñas aquí.`,
     reviews: [],
-    photos: [],
+    photos: [
+      { file: "termostato-conductos.webp", caption: "Termostato de pared programado junto al cliente" },
+    ],
   },
   {
+    kind: "empresa",
     businessName: "Tramuntana Clima",
+    avatar: "tramuntana-clima.webp",
     ownerName: "Xavier Roig",
     email: "xavier@tramuntanaclima.test",
     postalCode: "17001",
@@ -290,10 +312,16 @@ En el Empordà sabemos lo que es la tramuntana: fijamos las unidades exteriores 
         caption: "Dos unidades exteriores en el mismo patio, una sobre soportes reforzados",
       },
       { file: "exterior-bancada-bajante.webp", caption: "Unidad exterior en el suelo, separada del bajante para que desagüe bien" },
+      {
+        file: "rejillas-fachada-piedra.webp",
+        caption: "Equipo sin unidad exterior: solo dos rejillas en la fachada de una casa de pueblo",
+      },
     ],
   },
   {
+    kind: "empresa",
     businessName: "Garbí Instal·lacions",
+    avatar: "garbi-installacions.webp",
     ownerName: "Francesc Gil",
     email: "francesc@garbiinstallacions.test",
     postalCode: "43001",
@@ -317,10 +345,15 @@ Cerca del mar, la sal castiga las unidades exteriores. Te aconsejamos dónde col
       { author: "Sandra V.", rating: 5, comment: "Muy buenos consejos sobre el mantenimiento de un equipo cerca del mar." },
       { author: "Josep M.", rating: 5, comment: "Treball net i ràpid. Repetirem per al pis de Reus." },
     ],
-    photos: [],
+    photos: [
+      { file: "local-sin-unidad-exterior.webp", caption: "Equipo sin unidad exterior en un local de Salou, sin tocar la fachada" },
+      { file: "ventilador-apartamento.webp", caption: "Ventilador de techo en un apartamento turístico de Cambrils" },
+    ],
   },
   {
-    businessName: "Torné Climatització",
+    kind: "autonomo",
+    businessName: "Albert Torné",
+    avatar: "albert-torne.webp",
     ownerName: "Albert Torné",
     email: "albert@torneclimatitzacio.test",
     postalCode: "25001",
@@ -339,12 +372,17 @@ Aquí los veranos son muy duros, así que calculo la potencia de cada equipo seg
       },
       { author: "Fina R.", rating: 5, comment: "Muy amable y explica las cosas con mucha claridad." },
     ],
-    photos: [],
+    photos: [
+      { file: "ventilador-madera-lampara.webp", caption: "Ventilador de techo con palas de madera en una casa de Balaguer" },
+      { file: "equipo-sin-unidad-exterior-salon.webp", caption: "Equipo sin unidad exterior bajo el televisor de un salón" },
+    ],
   },
   {
-    businessName: "Clima Llevant",
-    ownerName: "David Romero",
-    email: "david@climallevant.test",
+    kind: "autonomo",
+    businessName: "Imran Javed",
+    avatar: "imran-javed.webp",
+    ownerName: "Imran Javed",
+    email: "imran@javedclima.test",
     postalCode: "08911",
     city: "Badalona",
     radiusKm: 20,
@@ -367,6 +405,9 @@ Siempre hago una visita previa para medir, ver el recorrido de los tubos y evita
       { author: "Yolanda C.", rating: 5, comment: "Instaló un multisplit para tres habitaciones en un solo día." },
       { author: "Héctor M.", rating: 5, comment: "Muy profesional. Se nota que sabe lo que hace." },
     ],
-    photos: [],
+    photos: [
+      { file: "ventilador-roseton.webp", caption: "Ventilador de techo sobre un rosetón antiguo, sin tocar las molduras" },
+      { file: "bloque-unidades-exteriores.webp", caption: "Unidades exteriores alineadas en la fachada de un bloque de Badalona" },
+    ],
   },
 ];

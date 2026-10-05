@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { InitialsAvatar } from "@/components/initials-avatar";
+import { InstallerAvatar } from "@/components/installer-avatar";
 import { ReviewForm } from "@/components/review-form";
 import { StatusTimeline } from "@/components/status-timeline";
 import { requireSession } from "@/lib/auth";
 import { INSTALL_WINDOW_LABELS } from "@/lib/domain";
 import { formatDateTime, formatEuros, formatIsoDate } from "@/lib/format";
 import { ORDER_CODE_PATTERN } from "@/lib/order-code";
+import { mediaUrl } from "@/lib/installers";
 import { getOrderByCode, type OrderWithItems } from "@/lib/orders";
 import { buttonStyles, container, eyebrow } from "@/lib/styles";
 
@@ -77,7 +78,11 @@ async function OrderDetails({ params }: Pick<PageProps<"/pedido/[code]">, "param
             <h2 className={eyebrow}>Tu técnico</h2>
             {order.installer ? (
               <div className="flex items-center gap-4">
-                <InitialsAvatar name={order.installer.businessName} />
+                <InstallerAvatar
+                  name={order.installer.businessName}
+                  kind={order.installer.kind}
+                  avatarUrl={order.installer.avatarKey ? mediaUrl(order.installer.avatarKey) : null}
+                />
                 <p className="text-sm text-ink-soft">
                   <Link
                     href={`/instaladores/${order.installer.slug}`}

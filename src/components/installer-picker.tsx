@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { INSTALLER_MODE_COPY, INSTALLER_MODES, type InstallerMode } from "@/lib/domain";
+import { INSTALLER_KIND_LABELS, INSTALLER_MODE_COPY, INSTALLER_MODES, type InstallerMode } from "@/lib/domain";
 import { formatDistance, pluralize } from "@/lib/format";
 import type { InstallerCandidate, InstallerSearchResponse } from "@/lib/installer-types";
 import { eyebrow } from "@/lib/styles";
 import { INSTALLER_MODE_ICONS } from "./domain-icons";
+import { InstallerAvatar } from "./installer-avatar";
 import { Rating } from "./rating";
 
 type SearchResult =
@@ -143,6 +144,7 @@ export function InstallerPicker({
 
 function CandidateSummary({ candidate }: { candidate: InstallerCandidate }) {
   const details = [
+    INSTALLER_KIND_LABELS[candidate.kind],
     `${candidate.baseCity}, ${formatDistance(candidate.distanceKm)}`,
     candidate.completedJobs > 0
       ? `${pluralize(candidate.completedJobs, "instalación", "instalaciones")} con Aireflow`
@@ -151,20 +153,28 @@ function CandidateSummary({ candidate }: { candidate: InstallerCandidate }) {
   ].filter(Boolean);
 
   return (
-    <span className="flex flex-1 flex-col gap-1">
-      <span className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <span className="text-sm font-medium">{candidate.businessName}</span>
-        <a
-          href={`/instaladores/${candidate.slug}`}
-          target="_blank"
-          rel="noopener"
-          className="text-xs text-ink-soft underline underline-offset-4 hover:text-ink"
-        >
-          Ver perfil
-        </a>
+    <span className="flex flex-1 items-start gap-3">
+      <InstallerAvatar
+        name={candidate.businessName}
+        kind={candidate.kind}
+        avatarUrl={candidate.avatarUrl}
+        size="sm"
+      />
+      <span className="flex flex-1 flex-col gap-1">
+        <span className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <span className="text-sm font-medium">{candidate.businessName}</span>
+          <a
+            href={`/instaladores/${candidate.slug}`}
+            target="_blank"
+            rel="noopener"
+            className="text-xs text-ink-soft underline underline-offset-4 hover:text-ink"
+          >
+            Ver perfil
+          </a>
+        </span>
+        <Rating rating={candidate.rating} count={candidate.reviewCount} />
+        <span className="text-xs text-ink-faint">{details.join(" · ")}</span>
       </span>
-      <Rating rating={candidate.rating} count={candidate.reviewCount} />
-      <span className="text-xs text-ink-faint">{details.join(" · ")}</span>
     </span>
   );
 }

@@ -1,12 +1,16 @@
 import { BadgeCheck, BriefcaseBusiness, LocateFixed, MapPin, Wrench, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { INSTALLER_KIND_LABELS, type InstallerKind } from "@/lib/domain";
 import { formatDistance, pluralize } from "@/lib/format";
-import { InitialsAvatar } from "./initials-avatar";
+import { eyebrow } from "@/lib/styles";
+import { InstallerAvatar } from "./installer-avatar";
 import { Rating } from "./rating";
 
 type InstallerCardProps = {
   slug: string;
+  kind: InstallerKind;
   businessName: string;
+  avatarUrl: string | null;
   baseCity: string;
   rating: number | null;
   reviewCount: number;
@@ -42,8 +46,9 @@ export function InstallerCard(props: InstallerCardProps) {
       className="glass flex flex-col gap-4 rounded-3xl p-5 transition-colors hover:bg-mist-wash"
     >
       <div className="flex items-center gap-4">
-        <InitialsAvatar name={props.businessName} />
+        <InstallerAvatar name={props.businessName} kind={props.kind} avatarUrl={props.avatarUrl} />
         <div className="flex min-w-0 flex-col gap-0.5">
+          <p className={eyebrow}>{INSTALLER_KIND_LABELS[props.kind]}</p>
           <h3 className="flex items-center gap-1.5 font-medium tracking-tight">
             {props.businessName}
             {/* Only verified technicians are listed. */}

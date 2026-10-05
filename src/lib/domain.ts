@@ -3,7 +3,7 @@
 export const USER_ROLES = ["customer", "installer", "admin"] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
-export const UNIT_TYPES = ["split", "multisplit", "conductos", "cassette"] as const;
+export const UNIT_TYPES = ["split", "multisplit", "conductos", "cassette", "ventilador"] as const;
 export type UnitType = (typeof UNIT_TYPES)[number];
 
 export const UNIT_TYPE_LABELS: Record<UnitType, string> = {
@@ -11,6 +11,7 @@ export const UNIT_TYPE_LABELS: Record<UnitType, string> = {
   multisplit: "Multisplit",
   conductos: "Conductos",
   cassette: "Cassette",
+  ventilador: "Ventilador de techo",
 };
 
 export const ORDER_STATUSES = [
@@ -46,6 +47,16 @@ export type InstallWindow = (typeof INSTALL_WINDOWS)[number];
 export const INSTALL_WINDOW_LABELS: Record<InstallWindow, string> = {
   manana: "Mañana, de 9:00 a 14:00",
   tarde: "Tarde, de 15:00 a 20:00",
+};
+
+/** Installers work on their own (autónomos) or as a company. Both are promoted the same way. */
+export const INSTALLER_KINDS = ["autonomo", "empresa"] as const;
+export type InstallerKind = (typeof INSTALLER_KINDS)[number];
+
+/** Shown on cards and profiles. "Profesional independiente" reads right for anyone. */
+export const INSTALLER_KIND_LABELS: Record<InstallerKind, string> = {
+  autonomo: "Profesional independiente",
+  empresa: "Empresa instaladora",
 };
 
 export const INSTALLER_STATUSES = ["pendiente", "verificado", "suspendido"] as const;

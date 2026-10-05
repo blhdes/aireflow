@@ -17,6 +17,13 @@ import { DEMO_INSTALLERS } from "./demo-data";
 
 const DAY_MS = 86_400_000;
 const PHOTOS_DIR = "scripts/demo-photos";
+const AVATARS_DIR = "scripts/demo-photos/avatars";
+
+/** File name that changes with the content: the media route tells browsers to cache forever. */
+function hashedName(name: string, data: Buffer): string {
+  const hash = createHash("sha256").update(data).digest("hex").slice(0, 8);
+  return `${name.replace(/\.webp$/, "")}-${hash}.webp`;
+}
 
 /** Newest review a few days ago, older ones every three or four weeks, a bit irregular. */
 function reviewDaysAgo(installerIndex: number, reviewIndex: number): number {
@@ -45,11 +52,22 @@ async function main() {
     const demoUser = { id: userId, name: demo.ownerName, email: demo.email, role: "installer" as const };
     await db.insert(schema.user).values(demoUser).onConflictDoUpdate({ target: schema.user.id, set: demoUser });
 
+    // Start clean, so running the script again never leaves old files behind.
+    const mediaFolder = join(mediaRoot, "installers", installerId);
+    await rm(mediaFolder, { recursive: true, force: true });
+    await mkdir(mediaFolder, { recursive: true });
+
+    const avatarData = await readFile(join(AVATARS_DIR, demo.avatar));
+    const avatarKey = `installers/${installerId}/avatar-${hashedName(demo.avatar, avatarData)}`;
+    await writeFile(join(mediaRoot, avatarKey), avatarData);
+
     const installer = {
       id: installerId,
       userId,
       slug: slugify(demo.businessName),
+      kind: demo.kind,
       businessName: demo.businessName,
+      avatarKey,
       phone: `6000000${String(number).padStart(2, "0")}`,
       basePostalCode: demo.postalCode,
       baseCity: demo.city,
@@ -67,12 +85,10 @@ async function main() {
       set: installer,
     });
 
-    // Start clean, so running the script again never leaves old reviews or photos behind.
     await db
       .delete(schema.reviews)
       .where(and(eq(schema.reviews.installerId, installerId), eq(schema.reviews.isDemo, true)));
     await db.delete(schema.installerPhotos).where(eq(schema.installerPhotos.installerId, installerId));
-    await rm(join(mediaRoot, "installers", installerId), { recursive: true, force: true });
 
     for (const [reviewIndex, review] of demo.reviews.entries()) {
       await db.insert(schema.reviews).values({
@@ -94,10 +110,7 @@ async function main() {
       const { width, height } = await sharp(data).metadata();
       if (!width || !height) throw new Error(`Could not read the size of ${source}`);
 
-      // The media route caches files forever, so a changed photo must get a new name.
-      const hash = createHash("sha256").update(data).digest("hex").slice(0, 8);
-      const storageKey = `installers/${installerId}/${photo.file.replace(/\.webp$/, "")}-${hash}.webp`;
-      await mkdir(join(mediaRoot, "installers", installerId), { recursive: true });
+      const storageKey = `installers/${installerId}/${hashedName(photo.file, data)}`;
       await writeFile(join(mediaRoot, storageKey), data);
 
       await db.insert(schema.installerPhotos).values({

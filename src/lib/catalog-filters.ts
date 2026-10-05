@@ -59,13 +59,16 @@ export function applyCatalogFilters(
 
   const families = groupByFamily(matches);
   const price = (family: CatalogFamily) => fromPriceCents(family) ?? Number.MAX_SAFE_INTEGER;
-  const bestSeer = (family: CatalogFamily) => Math.max(...family.variants.map((variant) => variant.seer));
 
   switch (filters.orden) {
     case "precio":
       return families.toSorted((a, b) => price(a) - price(b));
     case "eficiencia":
-      return families.toSorted((a, b) => bestSeer(b) - bestSeer(a));
+      // Air conditioners and fans measure efficiency differently, so each group is ranked
+      // on its own: air conditioners first by SEER, then fans by air moved per watt.
+      return families.toSorted(
+        (a, b) => Number(a.kind === "ventilador") - Number(b.kind === "ventilador") || efficiency(b) - efficiency(a),
+      );
     default:
       return families.toSorted(
         (a, b) =>
@@ -73,6 +76,17 @@ export function applyCatalogFilters(
           `${a.brand} ${a.series}`.localeCompare(`${b.brand} ${b.series}`, "es"),
       );
   }
+}
+
+/** Best SEER for air conditioners, best m³/min per watt for ceiling fans. */
+function efficiency(family: CatalogFamily): number {
+  return Math.max(
+    ...family.variants.map((variant) =>
+      variant.specs.kind === "aire"
+        ? variant.specs.seer
+        : variant.specs.maxAirflowM3Min / variant.specs.maxPowerW,
+    ),
+  );
 }
 
 /** Builds a catalog URL keeping the current filters and changing some of them. */

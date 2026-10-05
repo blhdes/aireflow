@@ -7,7 +7,7 @@ import { FeatureCard } from "@/components/feature-card";
 import { InstallerCard } from "@/components/installer-card";
 import { INSTALLER_MODE_COPY, INSTALLER_MODES } from "@/lib/domain";
 import { pluralize } from "@/lib/format";
-import { findInstallersFor, getVerifiedInstallers, weightedRating } from "@/lib/installers";
+import { findInstallersFor, getVerifiedInstallers, mediaUrl, weightedRating } from "@/lib/installers";
 import { isServedPostalCode, servedProvincesText, SPANISH_POSTAL_CODE } from "@/lib/service-area";
 import { buttonStyles, container, eyebrow, fieldStyles } from "@/lib/styles";
 
@@ -23,8 +23,9 @@ export default function InstallersPage({ searchParams }: PageProps<"/instaladore
         <p className={eyebrow}>Instaladores</p>
         <h1 className="text-4xl font-semibold tracking-tight text-balance">Técnicos verificados en tu zona</h1>
         <p className="text-pretty text-ink-soft">
-          Todos tienen el certificado de manipulación de gases fluorados y lo comprobamos antes de que
-          aparezcan aquí. Mira sus trabajos y lo que opinan sus clientes.
+          Profesionales independientes y empresas instaladoras. Todos tienen el certificado de
+          manipulación de gases fluorados y lo comprobamos antes de que aparezcan aquí. Mira sus
+          trabajos y lo que opinan sus clientes.
         </p>
       </header>
 
@@ -50,8 +51,8 @@ export default function InstallersPage({ searchParams }: PageProps<"/instaladore
       <section className="glass flex flex-col items-start gap-4 rounded-3xl p-6 sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight">¿Eres instalador?</h2>
         <p className="max-w-xl text-pretty text-ink-soft">
-          Crea tu perfil con tus trabajos, recibe instalaciones cerca de ti y construye tu reputación con
-          reseñas de clientes reales.
+          Tanto si trabajas por tu cuenta como si tienes una empresa: crea tu perfil con tus trabajos,
+          recibe instalaciones cerca de ti y construye tu reputación con reseñas de clientes reales.
         </p>
         <Link href="/instaladores/alta" className={buttonStyles.primary}>
           Darme de alta
@@ -117,7 +118,9 @@ async function InstallerResults({ searchParams }: Pick<PageProps<"/instaladores"
             <InstallerCard
               key={installer.id}
               slug={installer.slug}
+              kind={installer.kind}
               businessName={installer.businessName}
+              avatarUrl={installer.avatarKey ? mediaUrl(installer.avatarKey) : null}
               baseCity={installer.baseCity}
               rating={installer.rating}
               reviewCount={installer.reviewCount}

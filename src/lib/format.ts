@@ -37,8 +37,10 @@ export function formatKwList(values: number[]): string {
   return `${values.map((kw) => kilowatts.format(kw)).join(" · ")} kW`;
 }
 
+/** "20 a 35 m²", or "hasta 13 m²" when the manufacturer only gives a maximum. */
 export function formatRoomRange(minM2: number, maxM2: number): string {
-  return `${minM2} a ${maxM2} m²`;
+  const max = decimal.format(maxM2);
+  return minM2 === 0 ? `hasta ${max} m²` : `${decimal.format(minM2)} a ${max} m²`;
 }
 
 /** "2026-10-12" becomes "12 de octubre de 2026". */

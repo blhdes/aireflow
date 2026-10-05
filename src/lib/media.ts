@@ -2,6 +2,7 @@ import "server-only";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import sharp from "sharp";
+import type { InstallerKind } from "./domain";
 
 // Photos uploaded by installers. Stored on disk in development; swap these
 // functions for an object store (e.g. Cloudflare R2) before going to production.
@@ -57,13 +58,7 @@ export class UploadError extends Error {}
 export async function processPhoto(
   file: File,
 ): Promise<{ data: Buffer; width: number; height: number }> {
-  if (file.size === 0) throw new UploadError("Elige una foto.");
-  if (file.size > MAX_UPLOAD_BYTES) throw new UploadError("La foto pesa más de 10 MB.");
-  if (!ACCEPTED_TYPES.includes(file.type)) {
-    throw new UploadError("Formato no admitido. Usa una foto JPG, PNG o WebP.");
-  }
-
-  const input = Buffer.from(await file.arrayBuffer());
+  const input = await readUpload(file);
   const { data, info } = await sharp(input)
     .rotate()
     .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
@@ -71,4 +66,32 @@ export async function processPhoto(
     .toBuffer({ resolveWithObject: true });
 
   return { data, width: info.width, height: info.height };
+}
+
+/** Size of the square profile image, enough for the largest avatar on a retina screen. */
+const AVATAR_SIZE = 512;
+
+/**
+ * Square profile image. A person's photo fills the square (cropped around what matters);
+ * a company logo is fitted whole onto white, so no letters get cut off.
+ */
+export async function processAvatar(file: File, kind: InstallerKind): Promise<Buffer> {
+  const input = await readUpload(file);
+  const image = sharp(input).rotate();
+  const resized =
+    kind === "autonomo"
+      ? image.resize({ width: AVATAR_SIZE, height: AVATAR_SIZE, fit: "cover", position: "attention" })
+      : image
+          .flatten({ background: "#ffffff" })
+          .resize({ width: AVATAR_SIZE, height: AVATAR_SIZE, fit: "contain", background: "#ffffff" });
+  return resized.webp({ quality: 85 }).toBuffer();
+}
+
+async function readUpload(file: File): Promise<Buffer> {
+  if (file.size === 0) throw new UploadError("Elige una foto.");
+  if (file.size > MAX_UPLOAD_BYTES) throw new UploadError("La foto pesa más de 10 MB.");
+  if (!ACCEPTED_TYPES.includes(file.type)) {
+    throw new UploadError("Formato no admitido. Usa una foto JPG, PNG o WebP.");
+  }
+  return Buffer.from(await file.arrayBuffer());
 }

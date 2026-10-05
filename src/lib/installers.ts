@@ -3,7 +3,7 @@ import { and, avg, count, desc, eq, inArray } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import { installerPhotos, installers, orders, reviews } from "@/db/schema";
-import type { InstallerMode, OrderStatus } from "./domain";
+import type { InstallerKind, InstallerMode, OrderStatus } from "./domain";
 import { distanceKm, lookupPostalCode } from "./geo";
 import type { InstallerCandidate } from "./installer-types";
 
@@ -15,7 +15,9 @@ const ACTIVE: OrderStatus[] = ["recibido", "instalacion_programada"];
 export type InstallerSummary = {
   id: string;
   slug: string;
+  kind: InstallerKind;
   businessName: string;
+  avatarKey: string | null;
   baseCity: string;
   basePostalCode: string;
   serviceRadiusKm: number;
@@ -39,7 +41,9 @@ export async function getVerifiedInstallers(): Promise<InstallerSummary[]> {
     columns: {
       id: true,
       slug: true,
+      kind: true,
       businessName: true,
+      avatarKey: true,
       baseCity: true,
       basePostalCode: true,
       serviceRadiusKm: true,
@@ -148,7 +152,9 @@ export function toCandidate(installer: InstallerInRange): InstallerCandidate {
   return {
     id: installer.id,
     slug: installer.slug,
+    kind: installer.kind,
     businessName: installer.businessName,
+    avatarUrl: installer.avatarKey ? mediaUrl(installer.avatarKey) : null,
     baseCity: installer.baseCity,
     rating: installer.rating,
     reviewCount: installer.reviewCount,

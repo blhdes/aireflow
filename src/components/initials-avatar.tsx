@@ -1,8 +1,25 @@
 // Little words that shouldn't become an initial: "Fred i Calor" is "FC", not "FI".
 const CONNECTORS = new Set(["i", "y", "e", "de", "del", "la", "el", "les", "los", "las"]);
 
-/** Initials instead of a photo until installers can upload their own picture. */
-export function InitialsAvatar({ name, size = "md" }: { name: string; size?: "md" | "lg" }) {
+export type AvatarSize = "sm" | "md" | "lg";
+
+const SIZE_STYLES: Record<AvatarSize, string> = {
+  sm: "size-10 text-xs",
+  md: "size-12 text-sm",
+  lg: "size-20 text-2xl",
+};
+
+/** Initials, until the installer uploads a photo or a logo. */
+export function InitialsAvatar({
+  name,
+  size = "md",
+  round = false,
+}: {
+  name: string;
+  size?: AvatarSize;
+  /** Round for people, rounded square for companies. */
+  round?: boolean;
+}) {
   const initials = name
     .split(/\s+/)
     .filter((word) => word && !CONNECTORS.has(word.toLowerCase()))
@@ -13,9 +30,9 @@ export function InitialsAvatar({ name, size = "md" }: { name: string; size?: "md
   return (
     <span
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-2xl bg-mist-wash font-semibold text-mist-deep ${
-        size === "lg" ? "size-20 text-2xl" : "size-12 text-sm"
-      }`}
+      className={`flex shrink-0 items-center justify-center bg-mist-wash font-semibold text-mist-deep ${
+        round ? "rounded-full" : "rounded-2xl"
+      } ${SIZE_STYLES[size]}`}
     >
       {initials}
     </span>

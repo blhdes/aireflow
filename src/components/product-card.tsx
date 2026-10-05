@@ -1,16 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  bestEnergyClass,
-  defaultVariant,
-  fromPriceCents,
-  type CatalogFamily,
-} from "@/lib/catalog";
+import { defaultVariant, fromPriceCents, type CatalogFamily } from "@/lib/catalog";
 import { UNIT_TYPE_LABELS } from "@/lib/domain";
-import { formatEuros, formatKwList } from "@/lib/format";
+import { formatEuros } from "@/lib/format";
+import { familySummary } from "@/lib/product-display";
 import { eyebrow } from "@/lib/styles";
 
-/** One card per range. It opens the 3,5 kW model, or the closest one. */
+/** One card per range. It opens the most common size (see defaultVariant). */
 export function ProductCard({ family, preload = false }: { family: CatalogFamily; preload?: boolean }) {
   const product = defaultVariant(family);
   const price = fromPriceCents(family);
@@ -41,10 +37,7 @@ export function ProductCard({ family, preload = false }: { family: CatalogFamily
           {family.brand} · {UNIT_TYPE_LABELS[family.type]}
         </p>
         <h3 className="text-lg font-medium tracking-tight">{family.series}</h3>
-        <p className="text-sm text-ink-soft">
-          {formatKwList(family.variants.map((variant) => variant.coolingKw))} · hasta{" "}
-          {bestEnergyClass(family)}
-        </p>
+        <p className="text-sm text-ink-soft">{familySummary(family)}</p>
       </div>
 
       <div className="px-3 pb-3">

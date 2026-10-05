@@ -2,9 +2,22 @@
 
 import { useActionState } from "react";
 import { createInstallerProfile, updateInstallerProfile } from "@/app/actions/installers";
+import { INSTALLER_KINDS, type InstallerKind } from "@/lib/domain";
 import type { InstallerProfileField, InstallerProfileState } from "@/lib/installer-schema";
 import { buttonStyles } from "@/lib/styles";
 import { controlProps, Field, FieldError, fieldError, FormNotice, FormSection } from "./form-fields";
+
+/** Self-employed technicians and companies sign up the same way; this is the only difference. */
+const KIND_OPTIONS: Record<InstallerKind, { label: string; hint: string }> = {
+  autonomo: {
+    label: "Por mi cuenta",
+    hint: "Trabajas como autónomo o autónoma. Tu perfil lleva tu nombre y tu foto.",
+  },
+  empresa: {
+    label: "Con mi empresa",
+    hint: "Tienes una empresa instaladora. Tu perfil lleva su nombre y su logotipo.",
+  },
+};
 
 type InstallerProfileFormProps = {
   mode: "create" | "update";
@@ -22,9 +35,42 @@ export function InstallerProfileForm({ mode, defaults = {} }: InstallerProfileFo
     <form action={action} className="glass flex flex-col gap-10 rounded-3xl p-6 sm:p-8">
       <FormNotice state={state} />
 
-      <FormSection title="Tu empresa">
-        <Field label="Nombre comercial" name="businessName" error={fieldError(state, "businessName")}>
-          <input {...controlProps(state, "businessName")} autoComplete="organization" required />
+      <FormSection title="Cómo trabajas">
+        <fieldset aria-describedby={fieldError(state, "kind") ? "kind-error" : undefined}>
+          <legend className="sr-only">Cómo trabajas</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {INSTALLER_KINDS.map((kind) => (
+              <label
+                key={kind}
+                className="flex cursor-pointer items-start gap-3 rounded-xl bg-field px-4 py-3 text-sm ring-1 ring-field-ring ring-inset has-checked:ring-2 has-checked:ring-mist-deep"
+              >
+                <input
+                  type="radio"
+                  name="kind"
+                  value={kind}
+                  required
+                  defaultChecked={state.values?.kind === kind}
+                  className="mt-0.5 size-4 accent-mist-deep"
+                />
+                <span className="flex flex-col gap-0.5">
+                  <span className="font-medium">{KIND_OPTIONS[kind].label}</span>
+                  <span className="text-ink-soft">{KIND_OPTIONS[kind].hint}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+          <FieldError id="kind-error" message={fieldError(state, "kind")} />
+        </fieldset>
+      </FormSection>
+
+      <FormSection title="Tus datos">
+        <Field
+          label="Nombre que verán los clientes"
+          name="businessName"
+          hint="Tu nombre y apellido, o el nombre de tu empresa."
+          error={fieldError(state, "businessName")}
+        >
+          <input {...controlProps(state, "businessName")} required />
         </Field>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Teléfono" name="phone" error={fieldError(state, "phone")}>

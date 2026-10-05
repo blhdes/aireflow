@@ -15,6 +15,20 @@
       "when": 1791202321213,
       "tag": "0001_installers_and_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1791232703128,
+      "tag": "0002_product_specs_and_installer_kind",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1791232703792,
+      "tag": "0003_drop_air_conditioner_columns",
+      "breakpoints": true
     }
   ]
 }

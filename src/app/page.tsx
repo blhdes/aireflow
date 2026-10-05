@@ -119,8 +119,8 @@ export default async function HomePage() {
               Tú eliges quién instala tu equipo
             </h2>
             <p className="text-pretty text-ink-soft">
-              Técnicos verificados, con fotos de sus trabajos y reseñas que solo pueden dejar clientes a
-              los que han instalado.
+              Profesionales independientes y empresas instaladoras, todos verificados, con fotos de sus
+              trabajos y reseñas que solo pueden dejar clientes a los que han instalado.
             </p>
             <div className="flex flex-wrap items-center gap-4">
               <Link href="/instaladores" className={buttonStyles.glass}>
@@ -130,7 +130,7 @@ export default async function HomePage() {
                 href="/instaladores/alta"
                 className="text-sm text-ink-soft underline underline-offset-4 hover:text-ink"
               >
-                ¿Eres instalador?
+                Únete como autónomo o empresa
               </Link>
             </div>
           </div>

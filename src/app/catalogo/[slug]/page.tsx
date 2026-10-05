@@ -8,7 +8,8 @@ import { PurchasePanel, type PanelOffer } from "@/components/purchase-panel";
 import { SpecSheet } from "@/components/spec-sheet";
 import { getCatalog, getFamilyVariants, getProductBySlug } from "@/lib/catalog";
 import { UNIT_TYPE_LABELS } from "@/lib/domain";
-import { formatKw, formatRoomRange } from "@/lib/format";
+import { formatRoomRange } from "@/lib/format";
+import { productSummary, sizeLabel, sizeSelectorLabel } from "@/lib/product-display";
 import { servedProvincesText } from "@/lib/service-area";
 import { container, eyebrow } from "@/lib/styles";
 
@@ -96,15 +97,12 @@ export default async function ProductPage({ params }: PageProps<"/catalogo/[slug
               {product.brand} · {UNIT_TYPE_LABELS[product.type]}
             </p>
             <h1 className="text-3xl font-semibold tracking-tight">{product.name}</h1>
-            <p className="text-sm text-ink-soft">
-              {formatKw(product.coolingKw)} · {formatRoomRange(product.roomMinM2, product.roomMaxM2)} ·{" "}
-              {product.energyClassCool}
-            </p>
+            <p className="text-sm text-ink-soft">{productSummary(product)}</p>
           </header>
 
           {sizes.length > 1 && (
-            <nav aria-label="Potencia" className="flex flex-col gap-3">
-              <span className={eyebrow}>Potencia</span>
+            <nav aria-label={sizeSelectorLabel(product)} className="flex flex-col gap-3">
+              <span className={eyebrow}>{sizeSelectorLabel(product)}</span>
               <div className="flex flex-wrap gap-2">
                 {sizes.map((size) => {
                   const isCurrent = size.id === product.id;
@@ -120,7 +118,7 @@ export default async function ProductPage({ params }: PageProps<"/catalogo/[slug
                           : "bg-field text-ink-soft ring-1 ring-field-ring ring-inset hover:text-ink"
                       }`}
                     >
-                      <span className="font-medium">{formatKw(size.coolingKw)}</span>
+                      <span className="font-medium">{sizeLabel(size)}</span>
                       <span className={`text-xs ${isCurrent ? "text-canvas/70" : "text-ink-faint"}`}>
                         {formatRoomRange(size.roomMinM2, size.roomMaxM2)}
                       </span>

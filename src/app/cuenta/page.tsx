@@ -102,7 +102,8 @@ async function AccountContent() {
         <section className="glass flex flex-col items-start gap-3 rounded-3xl p-6">
           <h2 className="font-medium">¿Eres instalador de aire acondicionado?</h2>
           <p className="max-w-lg text-sm text-ink-soft">
-            Date de alta en Aireflow, crea tu perfil con tus trabajos y recibe instalaciones en tu zona.
+            Por tu cuenta o con tu empresa: date de alta, crea tu perfil con tus trabajos y recibe
+            instalaciones en tu zona.
           </p>
           <Link href="/instaladores/alta" className="text-sm text-ink underline underline-offset-4">
             Darme de alta como instalador

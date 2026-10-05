@@ -15,11 +15,12 @@ import {
   installerProfileSchema,
   installerSignupSchema,
   photoCaptionSchema,
+  type AvatarUploadState,
   type InstallerProfileState,
   type PhotoUploadState,
 } from "@/lib/installer-schema";
 import { INSTALLERS_TAG } from "@/lib/installers";
-import { deleteMedia, processPhoto, saveMedia, UploadError } from "@/lib/media";
+import { deleteMedia, processAvatar, processPhoto, saveMedia, UploadError } from "@/lib/media";
 import { slugify } from "@/lib/slug";
 
 const MAX_PHOTOS = 24;
@@ -55,10 +56,11 @@ export async function createInstallerProfile(
     return { values, errors: { basePostalCode: ["No encontramos este código postal."] } };
   }
 
-  const { businessName, phone, basePostalCode, baseCity, serviceRadiusKm, yearsExperience, fgasCertificate, bio } =
+  const { kind, businessName, phone, basePostalCode, baseCity, serviceRadiusKm, yearsExperience, fgasCertificate, bio } =
     parsed.data;
   await db.batch([
     db.insert(installers).values({
+      kind,
       businessName,
       phone,
       basePostalCode,
@@ -151,6 +153,55 @@ export async function uploadInstallerPhoto(
 
   updateTag(INSTALLERS_TAG);
   return { success: "Foto añadida a tu perfil." };
+}
+
+export async function uploadInstallerAvatar(
+  _previous: AvatarUploadState,
+  formData: FormData,
+): Promise<AvatarUploadState> {
+  const session = await getSession();
+  if (!session) return { message: "Tu sesión ha caducado. Vuelve a entrar." };
+  const installer = await db.query.installers.findFirst({
+    where: eq(installers.userId, session.user.id),
+    columns: { id: true, kind: true, avatarKey: true },
+  });
+  if (!installer) redirect("/instaladores/alta");
+
+  const file = formData.get("avatar");
+  if (!(file instanceof File)) return { errors: { avatar: ["Elige una imagen."] } };
+
+  let data: Buffer;
+  try {
+    data = await processAvatar(file, installer.kind);
+  } catch (error) {
+    if (error instanceof UploadError) return { errors: { avatar: [error.message] } };
+    console.error("[installers] Could not process an uploaded avatar", error);
+    throw error;
+  }
+
+  // A new name every time: the media route tells browsers to cache files forever.
+  const avatarKey = `installers/${installer.id}/avatar-${crypto.randomUUID()}.webp`;
+  await saveMedia(avatarKey, data);
+  await db.update(installers).set({ avatarKey }).where(eq(installers.id, installer.id));
+  if (installer.avatarKey) await deleteMedia(installer.avatarKey);
+
+  updateTag(INSTALLERS_TAG);
+  return { success: installer.kind === "autonomo" ? "Foto de perfil actualizada." : "Logotipo actualizado." };
+}
+
+export async function removeInstallerAvatar(): Promise<void> {
+  const session = await getSession();
+  if (!session) redirect("/entrar?next=/panel");
+  const installer = await db.query.installers.findFirst({
+    where: eq(installers.userId, session.user.id),
+    columns: { id: true, avatarKey: true },
+  });
+  if (!installer) redirect("/instaladores/alta");
+  if (!installer.avatarKey) return;
+
+  await db.update(installers).set({ avatarKey: null }).where(eq(installers.id, installer.id));
+  await deleteMedia(installer.avatarKey);
+  updateTag(INSTALLERS_TAG);
 }
 
 export async function deleteInstallerPhoto(formData: FormData): Promise<void> {

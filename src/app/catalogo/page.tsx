@@ -18,7 +18,8 @@ import { container, eyebrow } from "@/lib/styles";
 
 export const metadata: Metadata = {
   title: "Catálogo",
-  description: "Aires acondicionados con instalación incluida. Compara precios entre distribuidores.",
+  description:
+    "Aires acondicionados y ventiladores de techo con instalación incluida. Compara precios entre distribuidores.",
 };
 
 export default function CatalogPage({ searchParams }: PageProps<"/catalogo">) {

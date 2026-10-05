@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Star,
   UserPlus,
+  UserRound,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -29,6 +30,11 @@ export const metadata: Metadata = {
 };
 
 const BENEFITS = [
+  {
+    icon: UserRound,
+    title: "Por tu cuenta, en igualdad",
+    text: "Si eres autónomo, tu perfil lleva tu nombre y tu foto, y compite con las empresas por valoración y cercanía, no por tamaño.",
+  },
   {
     icon: Radius,
     title: "Trabajos cerca de ti",
@@ -56,7 +62,7 @@ const SIGNUP_STEPS = [
   {
     icon: FileText,
     title: "Envías tu solicitud",
-    text: "Los datos de tu empresa, la zona donde trabajas y tu número de certificado.",
+    text: "Si trabajas por tu cuenta o con una empresa, la zona donde trabajas y tu número de certificado.",
   },
   {
     icon: BadgeCheck,
@@ -84,12 +90,12 @@ export default function InstallerSignupPage() {
         <p className={eyebrow}>Para instaladores</p>
         <h1 className="text-4xl font-semibold tracking-tight text-balance">Recibe instalaciones en tu zona</h1>
         <p className="text-pretty text-ink-soft">
-          Aireflow vende el equipo y tú lo instalas. Después, el cliente sigue contando contigo para
-          revisiones y averías.
+          Para quien trabaja por su cuenta y para empresas instaladoras. Aireflow vende el equipo y tú
+          lo instalas. Después, el cliente sigue contando contigo para revisiones y averías.
         </p>
       </header>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {BENEFITS.map((benefit) => (
           <FeatureCard key={benefit.title} as="h2" icon={benefit.icon} title={benefit.title} text={benefit.text} />
         ))}
@@ -125,7 +131,7 @@ async function SignupContent() {
     return (
       <div className="glass flex flex-col items-start gap-4 rounded-3xl p-6 sm:p-8">
         <p className="max-w-lg text-sm text-ink-soft">
-          Primero crea tu cuenta (o entra si ya tienes una). Después completas los datos de tu empresa.
+          Primero crea tu cuenta (o entra si ya tienes una). Después completas tus datos profesionales.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link href="/registro?next=/instaladores/alta" className={buttonStyles.primary}>

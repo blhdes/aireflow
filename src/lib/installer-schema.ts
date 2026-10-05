@@ -1,9 +1,11 @@
 import { z } from "zod";
+import { INSTALLER_KINDS } from "./domain";
 import type { FormState } from "./form-state";
 import { SPANISH_POSTAL_CODE } from "./service-area";
 import { spanishPhone } from "./validators";
 
 export const INSTALLER_PROFILE_FIELDS = [
+  "kind",
   "businessName",
   "phone",
   "basePostalCode",
@@ -19,10 +21,11 @@ export type InstallerProfileField = (typeof INSTALLER_PROFILE_FIELDS)[number];
 export type InstallerProfileState = FormState<InstallerProfileField>;
 
 export const installerProfileSchema = z.object({
+  kind: z.enum(INSTALLER_KINDS, "Elige si trabajas por tu cuenta o con una empresa."),
   businessName: z
     .string()
     .trim()
-    .min(2, "Escribe el nombre de tu empresa o tu nombre profesional.")
+    .min(2, "Escribe tu nombre o el de tu empresa.")
     .max(80, "Máximo 80 caracteres."),
   phone: spanishPhone,
   basePostalCode: z.string().trim().regex(SPANISH_POSTAL_CODE, "Escribe un código postal válido de 5 cifras."),
@@ -53,6 +56,9 @@ export const installerProfileSchema = z.object({
 export const installerSignupSchema = installerProfileSchema.extend({
   acceptTerms: z.literal("on", "Necesitamos tu conformidad para revisar tu perfil."),
 });
+
+/** Profile photo (self-employed) or logo (companies). */
+export type AvatarUploadState = FormState<"avatar">;
 
 export const PHOTO_FIELDS = ["caption"] as const;
 export type PhotoUploadState = FormState<(typeof PHOTO_FIELDS)[number] | "photo">;

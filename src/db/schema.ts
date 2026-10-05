@@ -1,13 +1,15 @@
 import { relations } from "drizzle-orm";
-import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 // Relative import on purpose: drizzle-kit and the setup script don't resolve "@/".
 import {
   INSTALL_WINDOWS,
+  INSTALLER_KINDS,
   INSTALLER_MODES,
   INSTALLER_STATUSES,
   ORDER_STATUSES,
   UNIT_TYPES,
 } from "../lib/domain";
+import type { ProductSpecs } from "../lib/product-specs";
 import { user } from "./auth-schema";
 
 // Users, sessions and accounts come from Better Auth (generated file).
@@ -23,7 +25,7 @@ export const providers = sqliteTable("providers", {
 export type ProductImage = { src: string; alt: string; width: number; height: number };
 
 /**
- * One sellable model (a specific capacity), independent of who sells it.
+ * One sellable model (a specific capacity or size), independent of who sells it.
  * Capacities of the same range share a `family` and its photos.
  */
 export const products = sqliteTable("products", {
@@ -35,19 +37,22 @@ export const products = sqliteTable("products", {
   series: text("series").notNull(),
   /** Full name of this capacity, e.g. "Perfera FTXM35A". */
   name: text("name").notNull(),
-  /** Indoor / outdoor unit codes the official data refers to. */
+  /** Official model codes (indoor / outdoor unit, or the fan reference). */
   modelCode: text("model_code").notNull(),
   type: text("type", { enum: UNIT_TYPES }).notNull(),
-  coolingKw: real("cooling_kw").notNull(),
-  heatingKw: real("heating_kw").notNull(),
+  /**
+   * Technical data for this kind of product (air conditioner or ceiling fan).
+   * Nullable only so the column could be added to existing rows: every product is
+   * seeded with it, and the catalog refuses to load a product without valid specs.
+   */
+  specs: text("specs", { mode: "json" }).$type<ProductSpecs>(),
+  /**
+   * Room size it suits, in m². Can be a decimal (Faro gives 17,6 m²): SQLite stores the
+   * exact number even in an integer column. 0 as minimum means "up to the maximum".
+   */
   roomMinM2: integer("room_min_m2").notNull(),
   roomMaxM2: integer("room_max_m2").notNull(),
-  seer: real("seer").notNull(),
-  scop: real("scop").notNull(),
-  energyClassCool: text("energy_class_cool").notNull(),
-  energyClassHeat: text("energy_class_heat").notNull(),
-  noiseDb: integer("noise_db").notNull(),
-  refrigerant: text("refrigerant").notNull(),
+  /** Controllable from a phone app. */
   wifi: integer("wifi", { mode: "boolean" }).notNull(),
   warrantyYears: integer("warranty_years").notNull(),
   /** Standard installation price for one unit, VAT included. */
@@ -139,7 +144,12 @@ export const installers = sqliteTable(
       .unique()
       .references(() => user.id, { onDelete: "cascade" }),
     slug: text("slug").notNull().unique(),
+    /** Self-employed technician or installation company. */
+    kind: text("kind", { enum: INSTALLER_KINDS }).notNull().default("empresa"),
+    /** Name customers see: the person's name for the self-employed, the company's otherwise. */
     businessName: text("business_name").notNull(),
+    /** Profile photo or company logo in media storage, if they uploaded one. */
+    avatarKey: text("avatar_key"),
     phone: text("phone").notNull(),
     basePostalCode: text("base_postal_code").notNull(),
     baseCity: text("base_city").notNull(),

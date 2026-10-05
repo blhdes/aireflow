@@ -4,9 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { InitialsAvatar } from "@/components/initials-avatar";
+import { InstallerAvatar } from "@/components/installer-avatar";
 import { Rating } from "@/components/rating";
 import { ReviewsList } from "@/components/reviews-list";
+import { INSTALLER_KIND_LABELS } from "@/lib/domain";
 import { pluralize } from "@/lib/format";
 import { getPublicInstaller, mediaUrl } from "@/lib/installers";
 import { buttonStyles, container, eyebrow } from "@/lib/styles";
@@ -56,9 +57,16 @@ async function InstallerProfile({ params }: Pick<PageProps<"/instaladores/[slug]
       </nav>
 
       <header className="glass flex flex-col gap-6 rounded-[2rem] p-6 sm:flex-row sm:items-center sm:p-8">
-        <InitialsAvatar name={installer.businessName} size="lg" />
+        <InstallerAvatar
+          name={installer.businessName}
+          kind={installer.kind}
+          avatarUrl={installer.avatarKey ? mediaUrl(installer.avatarKey) : null}
+          size="lg"
+        />
         <div className="flex flex-1 flex-col gap-2">
-          <p className={eyebrow}>{installer.baseCity}</p>
+          <p className={eyebrow}>
+            {INSTALLER_KIND_LABELS[installer.kind]} · {installer.baseCity}
+          </p>
           <h1 className="text-3xl font-semibold tracking-tight">{installer.businessName}</h1>
           <Rating rating={installer.rating} count={installer.reviewCount} />
           <ul className="mt-2 flex flex-col gap-1.5 text-sm text-ink-soft">
@@ -76,7 +84,7 @@ async function InstallerProfile({ params }: Pick<PageProps<"/instaladores/[slug]
           {installer.isDemo && (
             <p className="mt-2 flex items-center gap-2 text-sm text-ink-faint">
               <Info aria-hidden="true" className="size-4 shrink-0" />
-              Perfil de demostración: no es un instalador real.
+              Perfil de demostración, con datos ficticios.
             </p>
           )}
         </div>

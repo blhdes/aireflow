@@ -11,7 +11,16 @@ export async function getOrderByCode(code: string) {
       items: true,
       review: true,
       installer: {
-        columns: { id: true, userId: true, slug: true, businessName: true, baseCity: true, phone: true },
+        columns: {
+          id: true,
+          userId: true,
+          slug: true,
+          kind: true,
+          businessName: true,
+          avatarKey: true,
+          baseCity: true,
+          phone: true,
+        },
       },
     },
   });
