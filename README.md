@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# aireflow
 
-## Getting Started
+Plataforma de compra de aire acondicionado con instalación incluida y seguimiento de por vida (averías, dudas, revisiones, reparaciones). Empieza en Cataluña y está preparada para toda España.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router, Cache Components, Server Actions, Turbopack) con React 19.2
+- TypeScript, Tailwind CSS 4 y Zod 4
+- Drizzle ORM con SQLite (libSQL): archivo local en desarrollo, Turso en producción
+
+## Arrancar
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run dev` crea la base de datos y carga el catálogo antes de arrancar. Abre http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Qué hay
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Catálogo con filtros (tipo, superficie, orden) y una tarjeta por gama con sus potencias
+- Ficha de producto con fotos oficiales, ficha técnica oficial y ofertas de varios distribuidores
+- Carrito sin cuenta (cookie) y checkout validado: el código postal debe estar en la zona de servicio
+- Página de pedido con seguimiento, accesible con un código difícil de adivinar (`AF-XXXX-XXXX-XXXX`)
 
-## Learn More
+## Catálogo
 
-To learn more about Next.js, take a look at the following resources:
+- 8 gamas y 16 modelos actuales de Daikin, Mitsubishi Electric, Samsung y Haier.
+- Fotos y datos técnicos sacados de la web oficial de cada fabricante (cada ficha enlaza a su fuente).
+- Precios, stock y distribuidores son de prueba hasta conectar los feeds reales.
+- Antes de abrir al público: confirmar con distribuidores o fabricantes el permiso de uso de las fotos.
+- Añadir un producto: `src/db/seed-data.ts` y sus fotos en `public/products/<gama>/` (1600×1000, fondo blanco). `npm run db:setup` falla si a un producto le falta alguna foto.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Zona de servicio
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`src/lib/service-area.ts`: se amplía añadiendo provincias por prefijo de código postal. Canarias, Ceuta y Melilla necesitan IGIC o IPSI en lugar de IVA.
 
-## Deploy on Vercel
+## Próximos pasos
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Pagos (Stripe)
+- Cuentas de cliente e historial de incidencias por equipo
+- Panel de técnicos y agenda de instalaciones
+- Feeds de distribuidores (precio, stock, fotos)
