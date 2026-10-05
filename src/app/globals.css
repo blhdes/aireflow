@@ -89,6 +89,13 @@ body {
     0 18px 40px -22px var(--glass-shadow);
 }
 
+/* Icons (lucide-react) share one thin stroke, so they sit quietly next to the text. */
+@layer base {
+  .lucide {
+    stroke-width: 1.5;
+  }
+}
+
 :focus-visible {
   outline: 2px solid var(--mist-deep);
   outline-offset: 2px;

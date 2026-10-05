@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import Image from "next/image";
 import { deleteInstallerPhoto } from "@/app/actions/installers";
 import { mediaUrl, type OwnInstaller } from "@/lib/installers";
@@ -26,7 +27,11 @@ export function PhotoGrid({ photos }: { photos: Photo[] }) {
             <p className="text-sm text-ink-soft">{photo.caption}</p>
             <form action={deleteInstallerPhoto}>
               <input type="hidden" name="photoId" value={photo.id} />
-              <button type="submit" className="text-sm text-ink-faint underline-offset-4 hover:text-ink hover:underline">
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 text-sm text-ink-faint underline-offset-4 hover:text-ink hover:underline"
+              >
+                <Trash2 aria-hidden="true" className="size-4" />
                 Borrar
               </button>
             </form>

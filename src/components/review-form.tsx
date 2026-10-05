@@ -1,5 +1,6 @@
 "use client";
 
+import { Star } from "lucide-react";
 import { useActionState } from "react";
 import { submitReview } from "@/app/actions/reviews";
 import type { ReviewState } from "@/lib/review-schema";
@@ -33,9 +34,7 @@ export function ReviewForm({ orderId, installerName }: { orderId: string; instal
                 defaultChecked={state.values?.rating === String(score)}
                 className="sr-only"
               />
-              <span aria-hidden="true" className="text-mist-deep">
-                ★
-              </span>
+              <Star aria-hidden="true" className="size-4 fill-current text-mist-deep" />
               {score}
             </label>
           ))}

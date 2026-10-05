@@ -1,6 +1,9 @@
+import { Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { INSTALLER_MODE_ICONS } from "@/components/domain-icons";
+import { FeatureCard } from "@/components/feature-card";
 import { InstallerCard } from "@/components/installer-card";
 import { INSTALLER_MODE_COPY, INSTALLER_MODES } from "@/lib/domain";
 import { pluralize } from "@/lib/format";
@@ -33,10 +36,12 @@ export default function InstallersPage({ searchParams }: PageProps<"/instaladore
         <h2 className="text-2xl font-semibold tracking-tight">Cómo eliges a tu técnico</h2>
         <div className="grid gap-4 md:grid-cols-3">
           {INSTALLER_MODES.map((mode) => (
-            <div key={mode} className="glass flex flex-col gap-3 rounded-3xl p-6">
-              <h3 className="text-lg font-medium tracking-tight">{INSTALLER_MODE_COPY[mode].label}</h3>
-              <p className="text-sm text-pretty text-ink-soft">{INSTALLER_MODE_COPY[mode].description}</p>
-            </div>
+            <FeatureCard
+              key={mode}
+              icon={INSTALLER_MODE_ICONS[mode]}
+              title={INSTALLER_MODE_COPY[mode].label}
+              text={INSTALLER_MODE_COPY[mode].description}
+            />
           ))}
         </div>
         <p className="text-sm text-ink-soft">Lo eliges al hacer el pedido, después de poner tu dirección.</p>
@@ -87,6 +92,7 @@ async function InstallerResults({ searchParams }: Pick<PageProps<"/instaladores"
           />
         </div>
         <button type="submit" className={buttonStyles.glass}>
+          <Search aria-hidden="true" className="size-4" />
           Buscar
         </button>
       </form>

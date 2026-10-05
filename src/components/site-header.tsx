@@ -1,9 +1,13 @@
+import { ShoppingBag, UserRound } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getSession } from "@/lib/auth";
 import { getCartSummary } from "@/lib/cart";
 
 const navLink = "rounded-full px-3 py-2 text-sm text-ink-soft transition-colors hover:text-ink";
+
+// On phones the account and cart links show just their icon; the word stays for screen readers.
+const iconLabel = "sr-only sm:not-sr-only";
 
 export function SiteHeader() {
   return (
@@ -42,8 +46,9 @@ async function AccountLink() {
 
 function AccountLinkView({ signedIn }: { signedIn: boolean }) {
   return (
-    <Link href={signedIn ? "/cuenta" : "/entrar"} className={navLink}>
-      {signedIn ? "Cuenta" : "Entrar"}
+    <Link href={signedIn ? "/cuenta" : "/entrar"} className={`${navLink} inline-flex items-center gap-2`}>
+      <UserRound aria-hidden="true" className="size-[18px]" />
+      <span className={iconLabel}>{signedIn ? "Cuenta" : "Entrar"}</span>
     </Link>
   );
 }
@@ -57,12 +62,14 @@ function CartLinkView({ count }: { count: number }) {
   return (
     <Link
       href="/carrito"
-      className="ml-1 inline-flex h-10 items-center gap-2 rounded-xl bg-ink/5 px-4 text-sm font-medium transition-colors hover:bg-ink/10"
+      className="ml-1 inline-flex h-10 items-center gap-2 rounded-xl bg-ink/5 px-3 text-sm font-medium transition-colors hover:bg-ink/10 sm:px-4"
     >
-      Carrito
+      <ShoppingBag aria-hidden="true" className="size-[18px]" />
+      <span className={iconLabel}>Carrito</span>
       {count > 0 && (
-        <span className="tabular-nums text-mist-deep" aria-label={`${count} en el carrito`}>
+        <span className="tabular-nums text-mist-deep">
           {count}
+          <span className="sr-only"> {count === 1 ? "equipo" : "equipos"}</span>
         </span>
       )}
     </Link>

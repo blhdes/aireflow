@@ -1,7 +1,9 @@
+import { LayoutDashboard, LogOut, PackageOpen } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/actions/auth";
+import { ORDER_STATUS_ICONS } from "@/components/domain-icons";
 import { requireSession } from "@/lib/auth";
 import { ORDER_STATUS_COPY } from "@/lib/domain";
 import { formatDateTime, formatEuros } from "@/lib/format";
@@ -36,15 +38,22 @@ async function AccountContent() {
         </div>
         <form action={signOut}>
           <button type="submit" className={buttonStyles.glass}>
+            <LogOut aria-hidden="true" className="size-4" />
             Cerrar sesión
           </button>
         </form>
       </header>
 
       {isInstaller && (
-        <Link href="/panel" className="glass flex flex-col gap-1 rounded-3xl p-6 transition-colors hover:bg-mist-wash">
-          <span className="font-medium">Panel de instalador</span>
-          <span className="text-sm text-ink-soft">Tu perfil, tus trabajos asignados y tus reseñas.</span>
+        <Link
+          href="/panel"
+          className="glass flex items-start gap-4 rounded-3xl p-6 transition-colors hover:bg-mist-wash"
+        >
+          <LayoutDashboard aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-mist-deep" />
+          <span className="flex flex-col gap-1">
+            <span className="font-medium">Panel de instalador</span>
+            <span className="text-sm text-ink-soft">Tu perfil, tus trabajos asignados y tus reseñas.</span>
+          </span>
         </Link>
       )}
 
@@ -52,6 +61,7 @@ async function AccountContent() {
         <h2 className="text-xl font-semibold tracking-tight">Tus pedidos</h2>
         {myOrders.length === 0 ? (
           <div className="glass flex flex-col items-start gap-4 rounded-3xl p-6">
+            <PackageOpen aria-hidden="true" className="size-7 text-mist-deep" />
             <p className="text-ink-soft">Todavía no has hecho ningún pedido.</p>
             <Link href="/catalogo" className={buttonStyles.primary}>
               Ver catálogo
@@ -59,25 +69,31 @@ async function AccountContent() {
           </div>
         ) : (
           <ul className="flex flex-col gap-3">
-            {myOrders.map((order) => (
-              <li key={order.id}>
-                <Link
-                  href={`/pedido/${order.code}`}
-                  className="glass flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 transition-colors hover:bg-mist-wash"
-                >
-                  <span className="flex flex-col gap-1">
-                    <span className="font-medium">{order.items.map((item) => item.productName).join(", ")}</span>
-                    <span className="text-sm text-ink-soft">
-                      {order.code} · {formatDateTime(order.createdAt)}
+            {myOrders.map((order) => {
+              const StatusIcon = ORDER_STATUS_ICONS[order.status];
+              return (
+                <li key={order.id}>
+                  <Link
+                    href={`/pedido/${order.code}`}
+                    className="glass flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 transition-colors hover:bg-mist-wash"
+                  >
+                    <span className="flex flex-col gap-1">
+                      <span className="font-medium">{order.items.map((item) => item.productName).join(", ")}</span>
+                      <span className="text-sm text-ink-soft">
+                        {order.code} · {formatDateTime(order.createdAt)}
+                      </span>
                     </span>
-                  </span>
-                  <span className="flex flex-col items-end gap-1">
-                    <span className="font-semibold tabular-nums">{formatEuros(order.totalCents)}</span>
-                    <span className="text-sm text-mist-deep">{ORDER_STATUS_COPY[order.status].label}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
+                    <span className="flex flex-col items-end gap-1">
+                      <span className="font-semibold tabular-nums">{formatEuros(order.totalCents)}</span>
+                      <span className="flex items-center gap-1.5 text-sm text-mist-deep">
+                        <StatusIcon aria-hidden="true" className="size-4 shrink-0" />
+                        {ORDER_STATUS_COPY[order.status].label}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

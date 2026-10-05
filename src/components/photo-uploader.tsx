@@ -1,5 +1,6 @@
 "use client";
 
+import { ImagePlus } from "lucide-react";
 import { useActionState } from "react";
 import { uploadInstallerPhoto } from "@/app/actions/installers";
 import type { PhotoUploadState } from "@/lib/installer-schema";
@@ -38,6 +39,7 @@ export function PhotoUploader() {
         />
       </Field>
       <button type="submit" disabled={pending} className={`${buttonStyles.glass} self-start`}>
+        <ImagePlus aria-hidden="true" className="size-4" />
         {pending ? "Subiendo…" : "Subir foto"}
       </button>
     </form>

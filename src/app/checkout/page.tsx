@@ -1,16 +1,25 @@
+import { ClipboardCheck, CreditCard, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CheckoutForm } from "@/components/checkout-form";
 import { EmptyCart } from "@/components/empty-cart";
+import { IconList, type IconListItem } from "@/components/icon-list";
 import { OrderSummary } from "@/components/order-summary";
 import { getSession } from "@/lib/auth";
 import { getCartSummary } from "@/lib/cart";
 import { installDateBounds } from "@/lib/install-dates";
 import { servedProvincesText } from "@/lib/service-area";
-import { buttonStyles, container } from "@/lib/styles";
+import { buttonStyles, container, eyebrow } from "@/lib/styles";
 
 export const metadata: Metadata = { title: "Datos de instalación" };
+
+/** What happens after "Confirmar pedido": nothing is charged until the date is set. */
+const NEXT_STEPS: IconListItem[] = [
+  { icon: ClipboardCheck, text: "Confirmas el pedido. Todavía no pagas nada." },
+  { icon: Phone, text: "Te llamamos para cerrar la fecha de la instalación." },
+  { icon: CreditCard, text: "Con la fecha confirmada, te enviamos el enlace de pago." },
+];
 
 export default function CheckoutPage() {
   return (
@@ -43,7 +52,12 @@ async function CheckoutContents() {
       ) : (
         <SignInPrompt />
       )}
-      <OrderSummary cart={cart} showLines />
+      <OrderSummary cart={cart} showLines>
+        <div className="flex flex-col gap-3">
+          <h3 className={eyebrow}>Qué pasa después</h3>
+          <IconList items={NEXT_STEPS} className="text-ink-soft" />
+        </div>
+      </OrderSummary>
     </div>
   );
 }

@@ -1,16 +1,14 @@
+import { History, MapPin, ShieldCheck, Wrench } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { IconList } from "@/components/icon-list";
 import { ProductGallery } from "@/components/product-gallery";
 import { PurchasePanel, type PanelOffer } from "@/components/purchase-panel";
-import {
-  getCatalog,
-  getFamilyVariants,
-  getProductBySlug,
-  type CatalogProduct,
-} from "@/lib/catalog";
+import { SpecSheet } from "@/components/spec-sheet";
+import { getCatalog, getFamilyVariants, getProductBySlug } from "@/lib/catalog";
 import { UNIT_TYPE_LABELS } from "@/lib/domain";
-import { formatKw, formatNumber, formatRoomRange } from "@/lib/format";
+import { formatKw, formatRoomRange } from "@/lib/format";
 import { servedProvincesText } from "@/lib/service-area";
 import { container, eyebrow } from "@/lib/styles";
 
@@ -146,40 +144,21 @@ export default async function ProductPage({ params }: PageProps<"/catalogo/[slug
 
           <div className="flex flex-col gap-3">
             <h2 className={eyebrow}>Incluido</h2>
-            <ul className="flex flex-col gap-2 text-sm text-ink-soft">
-              <li>Visita e instalación estándar por un técnico certificado.</li>
-              <li>Garantía de {product.warrantyYears} años.</li>
-              <li>Historial de por vida: averías, dudas, revisiones y reparaciones.</li>
-            </ul>
-            <p className="text-xs text-ink-faint">Instalamos en {servedProvincesText}.</p>
+            <IconList
+              className="text-ink-soft"
+              items={[
+                { icon: Wrench, text: "Visita e instalación estándar por un técnico certificado." },
+                { icon: ShieldCheck, text: `Garantía de ${product.warrantyYears} años.` },
+                { icon: History, text: "Historial de por vida: averías, dudas, revisiones y reparaciones." },
+              ]}
+            />
+            <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-faint">
+              <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
+              Instalamos en {servedProvincesText}.
+            </p>
           </div>
         </aside>
       </div>
     </div>
-  );
-}
-
-function SpecSheet({ product }: { product: CatalogProduct }) {
-  const specs: [string, string][] = [
-    ["Modelo", product.modelCode],
-    ["Potencia en frío", formatKw(product.coolingKw)],
-    ["Potencia en calor", formatKw(product.heatingKw)],
-    ["Superficie orientativa", formatRoomRange(product.roomMinM2, product.roomMaxM2)],
-    ["Eficiencia en frío (SEER)", `${formatNumber(product.seer)} · ${product.energyClassCool}`],
-    ["Eficiencia en calor (SCOP)", `${formatNumber(product.scop)} · ${product.energyClassHeat}`],
-    ["Ruido mínimo interior", `${product.noiseDb} dB(A)`],
-    ["Refrigerante", product.refrigerant],
-    ["Wifi", product.wifi ? "Integrado" : "Opcional"],
-  ];
-
-  return (
-    <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
-      {specs.map(([label, value]) => (
-        <div key={label} className="flex flex-col gap-1">
-          <dt className="text-xs text-ink-faint">{label}</dt>
-          <dd className="text-sm font-medium">{value}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }

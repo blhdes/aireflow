@@ -20,18 +20,9 @@ import {
 } from "@/lib/installer-schema";
 import { INSTALLERS_TAG } from "@/lib/installers";
 import { deleteMedia, processPhoto, saveMedia, UploadError } from "@/lib/media";
+import { slugify } from "@/lib/slug";
 
 const MAX_PHOTOS = 24;
-
-function slugify(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 48);
-}
 
 /** Readable and unique: "clima-gracia-7k2m". */
 function installerSlug(businessName: string): string {

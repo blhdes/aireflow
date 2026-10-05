@@ -1,5 +1,6 @@
 "use client";
 
+import { ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { addToCart } from "@/app/actions/cart";
 import { formatEuros, pluralize } from "@/lib/format";
@@ -84,6 +85,7 @@ export function PurchasePanel({ offers, installCents, defaultOfferId }: Purchase
       )}
 
       <SubmitButton pendingLabel="Añadiendo…" disabled={!selected || selected.stock <= 0}>
+        <ShoppingBag aria-hidden="true" className="size-4" />
         Añadir al carrito
       </SubmitButton>
     </form>

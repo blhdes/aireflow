@@ -1,7 +1,22 @@
+import {
+  BadgeCheck,
+  BriefcaseBusiness,
+  CalendarCheck,
+  FileBadge,
+  FileText,
+  MapPin,
+  Radius,
+  Scale,
+  ShieldCheck,
+  Star,
+  UserPlus,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { FeatureCard } from "@/components/feature-card";
+import { IconList, type IconListItem } from "@/components/icon-list";
 import { InstallerProfileForm } from "@/components/installer-profile-form";
 import { getSession } from "@/lib/auth";
 import { getInstallerForUser } from "@/lib/installers";
@@ -15,24 +30,51 @@ export const metadata: Metadata = {
 
 const BENEFITS = [
   {
+    icon: Radius,
     title: "Trabajos cerca de ti",
     text: "Solo te llegan pedidos dentro de la distancia que tú decides, con el equipo ya elegido por el cliente.",
   },
   {
+    icon: Star,
     title: "Tu reputación, visible",
     text: "Un perfil público con fotos de tus trabajos y reseñas que solo pueden dejar clientes a los que has instalado.",
   },
   {
+    icon: Scale,
     title: "Reparto justo",
     text: "La asignación automática tiene en cuenta valoración, cercanía y carga de trabajo, también para quien empieza.",
   },
 ];
 
-const REQUIREMENTS = [
-  "Certificado de manipulación de gases fluorados",
-  "Alta como autónomo o empresa",
-  "Seguro de responsabilidad civil",
-  `Trabajar en ${servedProvincesText}`,
+/** From sign-up to the first job, the way it actually works today. */
+const SIGNUP_STEPS = [
+  {
+    icon: UserPlus,
+    title: "Creas tu cuenta",
+    text: "Con tu email y una contraseña. Si ya tienes cuenta en Aireflow, entra con ella.",
+  },
+  {
+    icon: FileText,
+    title: "Envías tu solicitud",
+    text: "Los datos de tu empresa, la zona donde trabajas y tu número de certificado.",
+  },
+  {
+    icon: BadgeCheck,
+    title: "Verificamos tu certificado",
+    text: "Lo comprobamos antes de publicar tu perfil. Mientras, ya puedes subir fotos de tus trabajos.",
+  },
+  {
+    icon: CalendarCheck,
+    title: "Recibes instalaciones",
+    text: "Tu perfil se hace público y te llegan pedidos de tu zona. La fecha la confirmas desde tu panel.",
+  },
+];
+
+const REQUIREMENTS: IconListItem[] = [
+  { icon: FileBadge, text: "Certificado de manipulación de gases fluorados" },
+  { icon: BriefcaseBusiness, text: "Alta como autónomo o empresa" },
+  { icon: ShieldCheck, text: "Seguro de responsabilidad civil" },
+  { icon: MapPin, text: `Trabajar en ${servedProvincesText}` },
 ];
 
 export default function InstallerSignupPage() {
@@ -49,23 +91,22 @@ export default function InstallerSignupPage() {
 
       <div className="grid gap-4 md:grid-cols-3">
         {BENEFITS.map((benefit) => (
-          <div key={benefit.title} className="glass flex flex-col gap-3 rounded-3xl p-6">
-            <h2 className="text-lg font-medium tracking-tight">{benefit.title}</h2>
-            <p className="text-sm text-pretty text-ink-soft">{benefit.text}</p>
-          </div>
+          <FeatureCard key={benefit.title} as="h2" icon={benefit.icon} title={benefit.title} text={benefit.text} />
         ))}
       </div>
 
+      <section className="flex flex-col gap-6">
+        <h2 className="text-xl font-semibold tracking-tight">Cómo funciona el alta</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {SIGNUP_STEPS.map((step) => (
+            <FeatureCard key={step.title} icon={step.icon} title={step.title} text={step.text} />
+          ))}
+        </div>
+      </section>
+
       <section className="flex flex-col gap-4">
         <h2 className="text-xl font-semibold tracking-tight">Qué necesitas</h2>
-        <ul className="flex flex-col gap-2 text-sm text-ink-soft">
-          {REQUIREMENTS.map((requirement) => (
-            <li key={requirement} className="flex gap-3">
-              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-mist-deep" />
-              {requirement}
-            </li>
-          ))}
-        </ul>
+        <IconList items={REQUIREMENTS} className="text-ink-soft" />
       </section>
 
       <section className="flex flex-col gap-4">

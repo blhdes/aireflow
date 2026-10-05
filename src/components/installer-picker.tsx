@@ -5,6 +5,7 @@ import { INSTALLER_MODE_COPY, INSTALLER_MODES, type InstallerMode } from "@/lib/
 import { formatDistance, pluralize } from "@/lib/format";
 import type { InstallerCandidate, InstallerSearchResponse } from "@/lib/installer-types";
 import { eyebrow } from "@/lib/styles";
+import { INSTALLER_MODE_ICONS } from "./domain-icons";
 import { Rating } from "./rating";
 
 type SearchResult =
@@ -67,21 +68,25 @@ export function InstallerPicker({
       <input type="hidden" name="installerId" value={selected?.id ?? ""} />
 
       <div className="grid gap-2 sm:grid-cols-3">
-        {INSTALLER_MODES.map((option) => (
-          <label
-            key={option}
-            className="flex cursor-pointer items-center gap-3 rounded-xl bg-field px-4 py-3 text-sm ring-1 ring-field-ring ring-inset has-checked:ring-2 has-checked:ring-mist-deep"
-          >
-            <input
-              type="radio"
-              name="installer-mode-option"
-              checked={mode === option}
-              onChange={() => setMode(option)}
-              className="size-4 accent-mist-deep"
-            />
-            {INSTALLER_MODE_COPY[option].label}
-          </label>
-        ))}
+        {INSTALLER_MODES.map((option) => {
+          const Icon = INSTALLER_MODE_ICONS[option];
+          return (
+            <label
+              key={option}
+              className="flex cursor-pointer items-center gap-3 rounded-xl bg-field px-4 py-3 text-sm ring-1 ring-field-ring ring-inset has-checked:ring-2 has-checked:ring-mist-deep"
+            >
+              <input
+                type="radio"
+                name="installer-mode-option"
+                checked={mode === option}
+                onChange={() => setMode(option)}
+                className="size-4 accent-mist-deep"
+              />
+              {INSTALLER_MODE_COPY[option].label}
+              <Icon aria-hidden="true" className="ml-auto size-4 shrink-0 text-mist-deep" />
+            </label>
+          );
+        })}
       </div>
       <p className="text-sm text-ink-soft">{INSTALLER_MODE_COPY[mode].description}</p>
 

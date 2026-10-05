@@ -1,10 +1,13 @@
+import { CalendarClock, CircleAlert, MessageCircleQuestionMark, Wrench, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { InitialsAvatar } from "@/components/initials-avatar";
 import { ReviewForm } from "@/components/review-form";
+import { StatusTimeline } from "@/components/status-timeline";
 import { requireSession } from "@/lib/auth";
-import { INSTALL_WINDOW_LABELS, ORDER_STATUS_COPY, ORDER_STATUSES } from "@/lib/domain";
+import { INSTALL_WINDOW_LABELS } from "@/lib/domain";
 import { formatDateTime, formatEuros, formatIsoDate } from "@/lib/format";
 import { ORDER_CODE_PATTERN } from "@/lib/order-code";
 import { getOrderByCode, type OrderWithItems } from "@/lib/orders";
@@ -14,6 +17,14 @@ export const metadata: Metadata = {
   title: "Tu pedido",
   robots: { index: false, follow: false },
 };
+
+/** What the lifelong follow-up will cover, once the equipment is installed. */
+const SUPPORT_TOPICS: { icon: LucideIcon; label: string }[] = [
+  { icon: CircleAlert, label: "Averías" },
+  { icon: MessageCircleQuestionMark, label: "Dudas" },
+  { icon: CalendarClock, label: "Revisiones" },
+  { icon: Wrench, label: "Reparaciones" },
+];
 
 export default function OrderPage({ params }: PageProps<"/pedido/[code]">) {
   return (
@@ -65,15 +76,18 @@ async function OrderDetails({ params }: Pick<PageProps<"/pedido/[code]">, "param
           <section className="glass flex flex-col gap-4 rounded-3xl p-6 sm:p-8">
             <h2 className={eyebrow}>Tu técnico</h2>
             {order.installer ? (
-              <p className="text-sm text-ink-soft">
-                <Link
-                  href={`/instaladores/${order.installer.slug}`}
-                  className="font-medium text-ink underline underline-offset-4"
-                >
-                  {order.installer.businessName}
-                </Link>{" "}
-                ({order.installer.baseCity}) se encargará de la instalación y del seguimiento de tu equipo.
-              </p>
+              <div className="flex items-center gap-4">
+                <InitialsAvatar name={order.installer.businessName} />
+                <p className="text-sm text-ink-soft">
+                  <Link
+                    href={`/instaladores/${order.installer.slug}`}
+                    className="font-medium text-ink underline underline-offset-4"
+                  >
+                    {order.installer.businessName}
+                  </Link>{" "}
+                  ({order.installer.baseCity}) se encargará de la instalación y del seguimiento de tu equipo.
+                </p>
+              </div>
             ) : (
               <p className="text-sm text-ink-soft">
                 Estamos asignando un técnico de nuestra red en tu zona. Te avisaremos antes de la visita.
@@ -100,6 +114,14 @@ async function OrderDetails({ params }: Pick<PageProps<"/pedido/[code]">, "param
               Cuando tu equipo esté instalado, desde aquí podrás registrar averías, dudas y revisiones.
               Todo queda en el historial del equipo, también las reparaciones.
             </p>
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
+              {SUPPORT_TOPICS.map(({ icon: Icon, label }) => (
+                <li key={label} className="flex items-center gap-2">
+                  <Icon aria-hidden="true" className="size-4 shrink-0 text-mist-deep" />
+                  {label}
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
 
@@ -110,35 +132,6 @@ async function OrderDetails({ params }: Pick<PageProps<"/pedido/[code]">, "param
         Volver al catálogo
       </Link>
     </div>
-  );
-}
-
-function StatusTimeline({ status }: { status: OrderWithItems["status"] }) {
-  const currentIndex = ORDER_STATUSES.indexOf(status);
-
-  return (
-    <ol className="flex flex-col gap-6">
-      {ORDER_STATUSES.map((step, index) => {
-        const reached = index <= currentIndex;
-        const isCurrent = index === currentIndex;
-        return (
-          <li key={step} className="flex gap-4" aria-current={isCurrent ? "step" : undefined}>
-            <span
-              aria-hidden="true"
-              className={`mt-1.5 size-2.5 shrink-0 rounded-full ${
-                reached ? "bg-mist-deep" : "ring-1 ring-ink-faint ring-inset"
-              } ${isCurrent ? "ring-4 ring-mist/40" : ""}`}
-            />
-            <div className="flex flex-col gap-0.5">
-              <p className={`text-sm font-medium ${reached ? "" : "text-ink-faint"}`}>
-                {ORDER_STATUS_COPY[step].label}
-              </p>
-              <p className="text-sm text-pretty text-ink-soft">{ORDER_STATUS_COPY[step].description}</p>
-            </div>
-          </li>
-        );
-      })}
-    </ol>
   );
 }
 

@@ -1,8 +1,11 @@
+// Little words that shouldn't become an initial: "Fred i Calor" is "FC", not "FI".
+const CONNECTORS = new Set(["i", "y", "e", "de", "del", "la", "el", "les", "los", "las"]);
+
 /** Initials instead of a photo until installers can upload their own picture. */
 export function InitialsAvatar({ name, size = "md" }: { name: string; size?: "md" | "lg" }) {
   const initials = name
     .split(/\s+/)
-    .filter(Boolean)
+    .filter((word) => word && !CONNECTORS.has(word.toLowerCase()))
     .slice(0, 2)
     .map((word) => word.charAt(0).toUpperCase())
     .join("");

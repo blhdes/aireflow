@@ -1,3 +1,4 @@
+import { Minus, Plus, Trash2 } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -43,7 +44,7 @@ async function CartContents() {
 }
 
 const stepperButton =
-  "flex size-9 items-center justify-center rounded-full text-lg text-ink-soft transition-colors hover:bg-mist-wash hover:text-ink disabled:opacity-30";
+  "flex size-9 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-mist-wash hover:text-ink disabled:opacity-30";
 
 function CartLineRow({ line }: { line: CartLine }) {
   const { product, offer, quantity } = line;
@@ -92,7 +93,7 @@ function CartLineRow({ line }: { line: CartLine }) {
               aria-label="Quitar una unidad"
               className={stepperButton}
             >
-              −
+              <Minus aria-hidden="true" className="size-4" />
             </button>
             <span className="w-6 text-center text-sm tabular-nums">{quantity}</span>
             <button
@@ -103,15 +104,16 @@ function CartLineRow({ line }: { line: CartLine }) {
               aria-label="Añadir una unidad"
               className={stepperButton}
             >
-              +
+              <Plus aria-hidden="true" className="size-4" />
             </button>
           </div>
           <button
             type="submit"
             name="quantity"
             value={0}
-            className="text-sm text-ink-faint underline-offset-4 hover:text-ink hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm text-ink-faint underline-offset-4 hover:text-ink hover:underline"
           >
+            <Trash2 aria-hidden="true" className="size-4" />
             Quitar
           </button>
         </form>

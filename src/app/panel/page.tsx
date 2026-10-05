@@ -1,3 +1,4 @@
+import { BadgeCheck, CircleAlert, Hourglass, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -8,7 +9,7 @@ import { PhotoGrid } from "@/components/panel/photo-grid";
 import { PhotoUploader } from "@/components/photo-uploader";
 import { ReviewsList } from "@/components/reviews-list";
 import { requireSession } from "@/lib/auth";
-import { INSTALLER_STATUS_LABELS } from "@/lib/domain";
+import { INSTALLER_STATUS_LABELS, type InstallerStatus } from "@/lib/domain";
 import { getInstallerForUser } from "@/lib/installers";
 import { container, eyebrow } from "@/lib/styles";
 
@@ -26,12 +27,19 @@ export default function InstallerPanelPage() {
 
 const sectionStyles = "glass flex flex-col gap-6 rounded-3xl p-6 sm:p-8";
 
+const STATUS_ICONS: Record<InstallerStatus, LucideIcon> = {
+  pendiente: Hourglass,
+  verificado: BadgeCheck,
+  suspendido: CircleAlert,
+};
+
 async function PanelContent() {
   const session = await requireSession("/panel");
   const installer = await getInstallerForUser(session.user.id);
   if (!installer) redirect("/instaladores/alta");
 
   const isPublic = installer.status === "verificado";
+  const StatusIcon = STATUS_ICONS[installer.status];
 
   return (
     <div className="flex flex-col gap-10">
@@ -39,10 +47,7 @@ async function PanelContent() {
         <p className={eyebrow}>Panel de instalador</p>
         <h1 className="text-4xl font-semibold tracking-tight">{installer.businessName}</h1>
         <p className="flex items-center gap-2 text-sm text-ink-soft">
-          <span
-            aria-hidden="true"
-            className={`size-2 rounded-full ${isPublic ? "bg-mist-deep" : "ring-1 ring-ink-faint ring-inset"}`}
-          />
+          <StatusIcon aria-hidden="true" className="size-4 shrink-0 text-mist-deep" />
           {INSTALLER_STATUS_LABELS[installer.status]}
           {isPublic && (
             <>

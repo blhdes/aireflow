@@ -1,5 +1,8 @@
+import { AirVent, History, MapPin, Wrench } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { INSTALLER_MODE_ICONS } from "@/components/domain-icons";
+import { FeatureCard } from "@/components/feature-card";
 import { ProductCard } from "@/components/product-card";
 import { defaultVariant, getCatalog, groupByFamily, installedPriceCents } from "@/lib/catalog";
 import { INSTALLER_MODE_COPY, INSTALLER_MODES } from "@/lib/domain";
@@ -9,14 +12,17 @@ import { buttonStyles, container, eyebrow } from "@/lib/styles";
 
 const STEPS = [
   {
+    icon: AirVent,
     title: "Eliges el modelo",
     text: "Comparamos el mismo equipo en varios distribuidores y te mostramos el precio final con la instalación incluida.",
   },
   {
+    icon: Wrench,
     title: "Un técnico lo instala",
     text: "Eliges a tu técnico por valoración, por cercanía o dejas que lo asignemos. Acude el día que elijas y comprueba que todo funciona.",
   },
   {
+    icon: History,
     title: "Lo cuidamos de por vida",
     text: "Averías, dudas, revisiones y reparaciones quedan registradas en el historial de tu equipo.",
   },
@@ -51,7 +57,10 @@ export default async function HomePage() {
               Cómo funciona
             </Link>
           </div>
-          <p className="text-sm text-ink-faint">Instalamos en {servedProvincesText}.</p>
+          <p className="flex items-center gap-1.5 text-sm text-ink-faint">
+            <MapPin aria-hidden="true" className="size-4 shrink-0" />
+            Instalamos en {servedProvincesText}.
+          </p>
         </div>
 
         {highlight && highlightPhoto && (
@@ -127,10 +136,13 @@ export default async function HomePage() {
           </div>
           <div className="grid gap-3">
             {INSTALLER_MODES.map((mode) => (
-              <div key={mode} className="glass flex flex-col gap-1 rounded-3xl p-5">
-                <h3 className="font-medium tracking-tight">{INSTALLER_MODE_COPY[mode].label}</h3>
-                <p className="text-sm text-pretty text-ink-soft">{INSTALLER_MODE_COPY[mode].description}</p>
-              </div>
+              <FeatureCard
+                key={mode}
+                compact
+                icon={INSTALLER_MODE_ICONS[mode]}
+                title={INSTALLER_MODE_COPY[mode].label}
+                text={INSTALLER_MODE_COPY[mode].description}
+              />
             ))}
           </div>
         </div>
@@ -140,10 +152,7 @@ export default async function HomePage() {
         <h2 className="mb-8 text-2xl font-semibold tracking-tight">Cómo funciona</h2>
         <div className="grid gap-4 md:grid-cols-3">
           {STEPS.map((step) => (
-            <div key={step.title} className="glass flex flex-col gap-3 rounded-3xl p-6">
-              <h3 className="text-lg font-medium tracking-tight">{step.title}</h3>
-              <p className="text-sm text-pretty text-ink-soft">{step.text}</p>
-            </div>
+            <FeatureCard key={step.title} icon={step.icon} title={step.title} text={step.text} />
           ))}
         </div>
       </section>

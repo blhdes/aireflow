@@ -1,40 +1,27 @@
-// Loads sample installers and reviews so the directory and the checkout choice can be
-// tried locally. Everything is flagged isDemo and labelled as such on the website.
+// Loads sample installers, reviews and job photos so the directory, the profiles and the
+// checkout choice can be tried locally. The data is fictional (scripts/demo-data.ts) and
+// flagged isDemo, so the website labels it as demo data.
 // Refuses to run against anything that isn't the local SQLite file.
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
 import { createClient } from "@libsql/client";
+import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/libsql";
+import sharp from "sharp";
 import { DEFAULT_DATABASE_URL } from "../src/db/config";
 import * as schema from "../src/db/schema";
+import { slugify } from "../src/lib/slug";
+import { DEMO_INSTALLERS } from "./demo-data";
 
-type DemoInstaller = {
-  name: string;
-  postalCode: string;
-  city: string;
-  radiusKm: number;
-  years: number;
-  ratings: number[];
-};
+const DAY_MS = 86_400_000;
+const PHOTOS_DIR = "scripts/demo-photos";
 
-const DEMO: DemoInstaller[] = [
-  { name: "Técnico demo Gràcia", postalCode: "08012", city: "Barcelona", radiusKm: 15, years: 12, ratings: [5, 5, 4, 5, 5] },
-  { name: "Técnico demo Sants", postalCode: "08014", city: "Barcelona", radiusKm: 20, years: 7, ratings: [4, 5, 4] },
-  { name: "Técnico demo Maresme", postalCode: "08301", city: "Mataró", radiusKm: 30, years: 18, ratings: [5, 4, 5, 5, 4, 5] },
-  { name: "Técnico demo Vallès", postalCode: "08201", city: "Sabadell", radiusKm: 35, years: 9, ratings: [4, 4, 5] },
-  { name: "Técnico demo Baix Llobregat", postalCode: "08901", city: "L'Hospitalet de Llobregat", radiusKm: 20, years: 4, ratings: [] },
-  { name: "Técnico demo Girona", postalCode: "17001", city: "Girona", radiusKm: 40, years: 15, ratings: [5, 5, 4] },
-  { name: "Técnico demo Tarragona", postalCode: "43001", city: "Tarragona", radiusKm: 45, years: 11, ratings: [4, 5] },
-  { name: "Técnico demo Lleida", postalCode: "25001", city: "Lleida", radiusKm: 50, years: 6, ratings: [4] },
-];
-
-const COMMENTS = [
-  "Llegó puntual, dejó todo limpio y nos explicó bien el mando.",
-  "Instalación rápida y muy cuidadosa con la pared del salón.",
-  "Nos aconsejó dónde poner la unidad exterior para que no molestara a los vecinos.",
-  "Todo correcto. Tuvo que volver a ajustar el desagüe, pero lo solucionó enseguida.",
-  "Muy profesional. Repasó con nosotros el mantenimiento de los filtros.",
-  "Trato amable y trabajo limpio. Repetiríamos.",
-];
+/** Newest review a few days ago, older ones every three or four weeks, a bit irregular. */
+function reviewDaysAgo(installerIndex: number, reviewIndex: number): number {
+  return 4 + installerIndex * 3 + reviewIndex * 24 + (((installerIndex + 1) * (reviewIndex + 2) * 7) % 11);
+}
 
 async function main() {
   if (existsSync(".env.local")) process.loadEnvFile(".env.local");
@@ -43,62 +30,92 @@ async function main() {
     throw new Error(`Demo data is only for the local database, not ${url}`);
   }
 
+  // Same folder the app serves /media from (src/lib/media.ts).
+  const mediaRoot = resolve(process.env.MEDIA_DIR || "data/media");
   const db = drizzle(createClient({ url }), { schema });
   const now = Date.now();
+  let reviewCount = 0;
+  let photoCount = 0;
 
-  for (const [index, demo] of DEMO.entries()) {
+  for (const [index, demo] of DEMO_INSTALLERS.entries()) {
     const number = index + 1;
     const userId = `demo-user-${number}`;
     const installerId = `demo-installer-${number}`;
 
-    const demoUser = {
-      id: userId,
-      name: demo.name,
-      email: `demo-instalador-${number}@aireflow.test`,
-      role: "installer" as const,
-    };
+    const demoUser = { id: userId, name: demo.ownerName, email: demo.email, role: "installer" as const };
     await db.insert(schema.user).values(demoUser).onConflictDoUpdate({ target: schema.user.id, set: demoUser });
 
     const installer = {
       id: installerId,
       userId,
-      slug: `tecnico-demo-${number}`,
-      businessName: demo.name,
-      phone: "600000000",
+      slug: slugify(demo.businessName),
+      businessName: demo.businessName,
+      phone: `6000000${String(number).padStart(2, "0")}`,
       basePostalCode: demo.postalCode,
       baseCity: demo.city,
       serviceRadiusKm: demo.radiusKm,
       yearsExperience: demo.years,
-      fgasCertificate: `DEMO-${number}`,
-      bio: `Perfil de demostración para probar la plataforma. Instalación de splits de pared y conductos en ${demo.city} y alrededores, con revisión del equipo al terminar.`,
+      fgasCertificate: `DEMO-FG-${number}`,
+      bio: demo.bio,
       status: "verificado" as const,
       isDemo: true,
-      createdAt: new Date(now - number * 86_400_000),
+      // Joined before their oldest review.
+      createdAt: new Date(now - (320 + number * 6) * DAY_MS),
     };
     await db.insert(schema.installers).values(installer).onConflictDoUpdate({
       target: schema.installers.id,
       set: installer,
     });
 
-    for (const [reviewIndex, rating] of demo.ratings.entries()) {
-      const review = {
+    // Start clean, so running the script again never leaves old reviews or photos behind.
+    await db
+      .delete(schema.reviews)
+      .where(and(eq(schema.reviews.installerId, installerId), eq(schema.reviews.isDemo, true)));
+    await db.delete(schema.installerPhotos).where(eq(schema.installerPhotos.installerId, installerId));
+    await rm(join(mediaRoot, "installers", installerId), { recursive: true, force: true });
+
+    for (const [reviewIndex, review] of demo.reviews.entries()) {
+      await db.insert(schema.reviews).values({
         id: `demo-review-${number}-${reviewIndex + 1}`,
         installerId,
         orderId: null,
-        authorName: "Cliente demo",
-        rating,
-        comment: COMMENTS[(index + reviewIndex) % COMMENTS.length],
+        authorName: review.author,
+        rating: review.rating,
+        comment: review.comment,
         isDemo: true,
-        createdAt: new Date(now - (reviewIndex + 1) * 9 * 86_400_000),
-      };
-      await db.insert(schema.reviews).values(review).onConflictDoUpdate({
-        target: schema.reviews.id,
-        set: review,
+        createdAt: new Date(now - reviewDaysAgo(index, reviewIndex) * DAY_MS),
       });
+      reviewCount += 1;
+    }
+
+    for (const [photoIndex, photo] of demo.photos.entries()) {
+      const source = join(PHOTOS_DIR, photo.file);
+      const data = await readFile(source);
+      const { width, height } = await sharp(data).metadata();
+      if (!width || !height) throw new Error(`Could not read the size of ${source}`);
+
+      // The media route caches files forever, so a changed photo must get a new name.
+      const hash = createHash("sha256").update(data).digest("hex").slice(0, 8);
+      const storageKey = `installers/${installerId}/${photo.file.replace(/\.webp$/, "")}-${hash}.webp`;
+      await mkdir(join(mediaRoot, "installers", installerId), { recursive: true });
+      await writeFile(join(mediaRoot, storageKey), data);
+
+      await db.insert(schema.installerPhotos).values({
+        id: `demo-photo-${number}-${photoIndex + 1}`,
+        installerId,
+        storageKey,
+        width,
+        height,
+        caption: photo.caption,
+        createdAt: new Date(now - (30 + index * 4 + photoIndex * 17) * DAY_MS),
+      });
+      photoCount += 1;
     }
   }
 
-  console.log(`[db:demo] ${DEMO.length} instaladores de demostración listos en ${url}`);
+  console.log(
+    `[db:demo] ${DEMO_INSTALLERS.length} instaladores, ${reviewCount} reseñas y ${photoCount} fotos de demostración listos en ${url}`,
+  );
 }
 
 main().catch((error: unknown) => {

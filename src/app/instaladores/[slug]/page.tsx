@@ -1,3 +1,4 @@
+import { BadgeCheck, BriefcaseBusiness, Info, Radius, Wrench, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -33,13 +34,16 @@ async function InstallerProfile({ params }: Pick<PageProps<"/instaladores/[slug]
   const installer = await getPublicInstaller((await params).slug);
   if (!installer) notFound();
 
-  const facts = [
-    `${pluralize(installer.yearsExperience, "año", "años")} de experiencia`,
-    `Trabaja hasta ${installer.serviceRadiusKm} km alrededor de ${installer.baseCity}`,
-    installer.completedJobs > 0
-      ? `${pluralize(installer.completedJobs, "instalación", "instalaciones")} con Aireflow`
-      : null,
-  ].filter(Boolean);
+  const facts: { icon: LucideIcon; text: string }[] = [
+    { icon: BriefcaseBusiness, text: `${pluralize(installer.yearsExperience, "año", "años")} de experiencia` },
+    { icon: Radius, text: `Trabaja hasta ${installer.serviceRadiusKm} km alrededor de ${installer.baseCity}` },
+  ];
+  if (installer.completedJobs > 0) {
+    facts.push({
+      icon: Wrench,
+      text: `${pluralize(installer.completedJobs, "instalación", "instalaciones")} con Aireflow`,
+    });
+  }
 
   return (
     <div className="flex flex-col gap-10">
@@ -57,13 +61,23 @@ async function InstallerProfile({ params }: Pick<PageProps<"/instaladores/[slug]
           <p className={eyebrow}>{installer.baseCity}</p>
           <h1 className="text-3xl font-semibold tracking-tight">{installer.businessName}</h1>
           <Rating rating={installer.rating} count={installer.reviewCount} />
-          <p className="text-sm text-ink-soft">{facts.join(" · ")}</p>
-          <p className="flex items-center gap-2 text-sm text-ink-soft">
-            <span aria-hidden="true" className="size-2 rounded-full bg-mist-deep" />
-            Certificado de gases fluorados verificado por Aireflow
-          </p>
+          <ul className="mt-2 flex flex-col gap-1.5 text-sm text-ink-soft">
+            {facts.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center gap-2">
+                <Icon aria-hidden="true" className="size-4 shrink-0 text-mist-deep" />
+                {text}
+              </li>
+            ))}
+            <li className="flex items-center gap-2">
+              <BadgeCheck aria-hidden="true" className="size-4 shrink-0 text-mist-deep" />
+              Certificado de gases fluorados verificado por Aireflow
+            </li>
+          </ul>
           {installer.isDemo && (
-            <p className="text-sm text-ink-faint">Perfil de demostración: no es un instalador real.</p>
+            <p className="mt-2 flex items-center gap-2 text-sm text-ink-faint">
+              <Info aria-hidden="true" className="size-4 shrink-0" />
+              Perfil de demostración: no es un instalador real.
+            </p>
           )}
         </div>
       </header>
