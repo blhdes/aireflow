@@ -11,3 +11,4 @@
 - Cuentas con Better Auth (`src/lib/auth.ts`, opciones compartidas en `src/lib/auth-options.ts`). Si cambian los campos de usuario: `npm run db:auth-schema` y luego `npm run db:generate`.
 - Instaladores: solo los `verificado` son públicos o reciben pedidos. Los datos de `npm run db:demo` llevan `isDemo` y se muestran como demostración: nunca presentarlos como reales.
 - Reseñas: solo del cliente de un pedido instalado, una por pedido. No crear reseñas falsas.
+- Memoria del proyecto (estado, decisiones, catálogo, instaladores, roadmap): vault de Obsidian en `/Users/agomezu/Claude/Obsidian/Projects/Aireflow/`. Leer `Aireflow.md` antes de empezar y actualizarlo tras avances importantes.
