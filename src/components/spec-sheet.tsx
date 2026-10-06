@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import type { CatalogProduct } from "@/lib/catalog";
 import { formatKw, formatNumber, formatRoomRange } from "@/lib/format";
+import { resistsSplashing } from "@/lib/product-specs";
 
 type Spec = { icon: LucideIcon; label: string; value: string };
 
@@ -81,7 +82,7 @@ function ceilingFanRows(product: CatalogProduct): Spec[] {
       label: "Nivel sonoro",
       value: `${formatNumber(specs.noiseDb.min)} a ${formatNumber(specs.noiseDb.max)} dB`,
     },
-    { icon: Fan, label: "Palas", value: String(specs.blades) },
+    { icon: Fan, label: "Palas", value: `${specs.blades}${specs.retractableBlades ? ", retráctiles" : ""}` },
     {
       icon: Lightbulb,
       label: "Luz",
@@ -95,7 +96,6 @@ function ceilingFanRows(product: CatalogProduct): Spec[] {
   ];
 }
 
-/** The second digit of the IP code is the protection against water: 4 or more resists splashes. */
 function ipProtection(ipRating: number): string {
-  return ipRating % 10 >= 4 ? `IP${ipRating}, resiste salpicaduras de agua` : `IP${ipRating}, solo para interior`;
+  return resistsSplashing(ipRating) ? `IP${ipRating}, resiste salpicaduras de agua` : `IP${ipRating}, solo para interior`;
 }

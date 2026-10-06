@@ -98,6 +98,7 @@ function ceilingFanProducts(family: CeilingFanFamily): NewProduct[] {
       kind: "ventilador",
       diameterCm: variant.diameterCm,
       blades: variant.blades ?? family.blades,
+      retractableBlades: family.retractableBlades,
       motor: family.motor,
       speeds: variant.speeds,
       maxPowerW: variant.maxPowerW,

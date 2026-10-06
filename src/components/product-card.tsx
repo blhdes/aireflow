@@ -6,8 +6,11 @@ import { formatEuros } from "@/lib/format";
 import { familySummary } from "@/lib/product-display";
 import { eyebrow } from "@/lib/styles";
 
-/** One card per range. It opens the most common size (see defaultVariant). */
-export function ProductCard({ family, preload = false }: { family: CatalogFamily; preload?: boolean }) {
+/**
+ * One card per range. It opens the most common size (see defaultVariant).
+ * Cards visible on arrival get `loading="eager"`; the rest load lazily as you scroll.
+ */
+export function ProductCard({ family, loading = "lazy" }: { family: CatalogFamily; loading?: "eager" | "lazy" }) {
   const product = defaultVariant(family);
   const price = fromPriceCents(family);
   const photo = product.images[0];
@@ -25,7 +28,7 @@ export function ProductCard({ family, preload = false }: { family: CatalogFamily
             alt={photo.alt}
             width={photo.width}
             height={photo.height}
-            preload={preload}
+            loading={loading}
             sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
             className="h-auto w-full"
           />

@@ -40,6 +40,8 @@ export type CeilingFanFamily = {
   /** Controllable from a phone app. */
   wifi: boolean;
   blades: number;
+  /** Blades that fold away when the fan stops ("aspas retráctiles"). */
+  retractableBlades: boolean;
   motor: "DC" | "AC";
   reversible: boolean;
   /** IP code as a number: 20 is indoor only, 44 resists splashing water. */
@@ -68,6 +70,7 @@ export const CEILING_FAN_FAMILIES: CeilingFanFamily[] = [
     featured: true,
     wifi: false,
     blades: 3,
+    retractableBlades: false,
     motor: "DC",
     reversible: true,
     ipRating: 20,
@@ -137,6 +140,7 @@ export const CEILING_FAN_FAMILIES: CeilingFanFamily[] = [
     featured: false,
     wifi: false,
     blades: 3,
+    retractableBlades: false,
     motor: "DC",
     reversible: true,
     ipRating: 20,
@@ -191,6 +195,7 @@ export const CEILING_FAN_FAMILIES: CeilingFanFamily[] = [
     featured: false,
     wifi: false,
     blades: 3,
+    retractableBlades: false,
     motor: "DC",
     reversible: true,
     ipRating: 20,
@@ -230,6 +235,7 @@ export const CEILING_FAN_FAMILIES: CeilingFanFamily[] = [
     featured: false,
     wifi: false,
     blades: 4,
+    retractableBlades: false,
     motor: "DC",
     reversible: true,
     ipRating: 20,
@@ -286,6 +292,7 @@ export const CEILING_FAN_FAMILIES: CeilingFanFamily[] = [
     featured: false,
     wifi: false,
     blades: 3,
+    retractableBlades: false,
     motor: "DC",
     reversible: true,
     ipRating: 20,
@@ -341,6 +348,7 @@ export const CEILING_FAN_FAMILIES: CeilingFanFamily[] = [
     featured: false,
     wifi: false,
     blades: 3,
+    retractableBlades: false,
     motor: "DC",
     reversible: true,
     ipRating: 20,
@@ -395,6 +403,7 @@ export const CEILING_FAN_FAMILIES: CeilingFanFamily[] = [
     featured: false,
     wifi: false,
     blades: 3,
+    retractableBlades: false,
     motor: "DC",
     reversible: true,
     ipRating: 20,
@@ -434,6 +443,7 @@ export const CEILING_FAN_FAMILIES: CeilingFanFamily[] = [
     featured: false,
     wifi: false,
     blades: 3,
+    retractableBlades: false,
     motor: "DC",
     reversible: true,
     ipRating: 20,
@@ -475,6 +485,7 @@ export const CEILING_FAN_FAMILIES: CeilingFanFamily[] = [
     featured: false,
     wifi: false,
     blades: 4,
+    retractableBlades: false,
     motor: "DC",
     reversible: true,
     ipRating: 44,
@@ -514,6 +525,7 @@ export const CEILING_FAN_FAMILIES: CeilingFanFamily[] = [
     featured: false,
     wifi: false,
     blades: 3,
+    retractableBlades: false,
     motor: "DC",
     reversible: true,
     ipRating: 20,
@@ -587,6 +599,7 @@ export const CEILING_FAN_FAMILIES: CeilingFanFamily[] = [
     featured: false,
     wifi: false,
     blades: 3,
+    retractableBlades: true,
     motor: "DC",
     reversible: true,
     ipRating: 20,
@@ -645,6 +658,7 @@ export const CEILING_FAN_FAMILIES: CeilingFanFamily[] = [
     featured: false,
     wifi: false,
     blades: 2,
+    retractableBlades: false,
     motor: "DC",
     reversible: true,
     ipRating: 20,
@@ -686,6 +700,7 @@ export const CEILING_FAN_FAMILIES: CeilingFanFamily[] = [
     featured: false,
     wifi: false,
     blades: 3,
+    retractableBlades: false,
     motor: "DC",
     reversible: true,
     ipRating: 44,

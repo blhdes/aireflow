@@ -1,25 +1,42 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { FilterGroup } from "@/components/filter-group";
 import { ProductCard } from "@/components/product-card";
 import { getCatalog } from "@/lib/catalog";
 import {
-  applyCatalogFilters,
   catalogHref,
+  catalogSections,
+  filterRows,
+  KIND_LABELS,
+  kindHref,
   parseCatalogFilters,
-  ROOM_SIZE_KEYS,
-  ROOM_SIZES,
+  PRODUCT_KINDS,
   SORT_KEYS,
   SORT_LABELS,
+  type CatalogFilters,
+  type CatalogSection,
 } from "@/lib/catalog-filters";
-import { UNIT_TYPE_LABELS, UNIT_TYPES } from "@/lib/domain";
 import { pluralize } from "@/lib/format";
+import type { ProductKind } from "@/lib/product-specs";
 import { container, eyebrow } from "@/lib/styles";
 
 export const metadata: Metadata = {
   title: "Catálogo",
   description:
     "Aires acondicionados y ventiladores de techo con instalación incluida. Compara precios entre distribuidores.",
+};
+
+/** Short names for the "Equipo" row, so it fits on one line on a phone. */
+const KIND_ROW_LABELS: Record<ProductKind, string> = {
+  aire: "Aire acondicionado",
+  ventilador: "Ventiladores",
+};
+
+/** The link next to each section when both kinds are on screen. */
+const FILTER_LINK_LABELS: Record<ProductKind, string> = {
+  aire: "Filtrar aires acondicionados",
+  ventilador: "Filtrar ventiladores",
 };
 
 export default function CatalogPage({ searchParams }: PageProps<"/catalogo">) {
@@ -45,35 +62,27 @@ export default function CatalogPage({ searchParams }: PageProps<"/catalogo">) {
 async function CatalogResults({ searchParams }: Pick<PageProps<"/catalogo">, "searchParams">) {
   const filters = parseCatalogFilters(await searchParams);
   const catalog = await getCatalog();
-  const results = applyCatalogFilters(catalog, filters);
-  // Only offer the unit types we actually sell right now.
-  const availableTypes = UNIT_TYPES.filter((type) => catalog.some((product) => product.type === type));
+  const sections = catalogSections(catalog, filters);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-16">
       <div className="flex flex-col gap-3">
         <FilterGroup
-          label="Tipo"
+          label="Equipo"
           options={[
-            { label: "Todos", href: catalogHref(filters, { tipo: undefined }), active: !filters.tipo },
-            ...availableTypes.map((type) => ({
-              label: UNIT_TYPE_LABELS[type],
-              href: catalogHref(filters, { tipo: type }),
-              active: filters.tipo === type,
+            { label: "Todos", href: kindHref(filters, undefined), active: !filters.equipo },
+            ...PRODUCT_KINDS.map((kind) => ({
+              label: KIND_ROW_LABELS[kind],
+              href: kindHref(filters, kind),
+              active: filters.equipo === kind,
             })),
           ]}
         />
-        <FilterGroup
-          label="Superficie"
-          options={[
-            { label: "Cualquiera", href: catalogHref(filters, { m2: undefined }), active: !filters.m2 },
-            ...ROOM_SIZE_KEYS.map((key) => ({
-              label: ROOM_SIZES[key].label,
-              href: catalogHref(filters, { m2: key }),
-              active: filters.m2 === key,
-            })),
-          ]}
-        />
+        {/* Type, light and room size depend on the kind, so they show once one is chosen. */}
+        {filters.equipo &&
+          filterRows(filters.equipo, catalog, filters).map((row) => (
+            <FilterGroup key={row.label} label={row.label} options={row.options} />
+          ))}
         <FilterGroup
           label="Orden"
           options={SORT_KEYS.map((key) => ({
@@ -85,52 +94,66 @@ async function CatalogResults({ searchParams }: Pick<PageProps<"/catalogo">, "se
         />
       </div>
 
-      <section aria-labelledby="results-heading" className="flex flex-col gap-4">
-        <h2 id="results-heading" className="text-sm text-ink-soft">
-          {pluralize(results.length, "modelo", "modelos")}
-        </h2>
-        {results.length === 0 ? (
-          <div className="glass rounded-3xl p-8 text-ink-soft">
-            Ningún modelo encaja con estos filtros.{" "}
-            <Link href="/catalogo" className="text-ink underline underline-offset-4">
-              Quitar filtros
-            </Link>
-          </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {results.map((family) => (
-              <ProductCard key={family.family} family={family} />
-            ))}
-          </div>
-        )}
-      </section>
+      {sections.map((section, index) => (
+        <KindSection key={section.kind} section={section} filters={filters} isFirst={index === 0} />
+      ))}
     </div>
   );
 }
 
-type FilterOption = { label: string; href: string; active: boolean };
+/** Cards in the first row on wide screens. */
+const FIRST_ROW = 3;
 
-/** A row of links styled as a glass segmented control. Works without JavaScript. */
-function FilterGroup({ label, options }: { label: string; options: FilterOption[] }) {
+function KindSection({
+  section,
+  filters,
+  isFirst,
+}: {
+  section: CatalogSection;
+  filters: CatalogFilters;
+  /** The first section's top row is on screen when the page opens, so its photos load right away. */
+  isFirst: boolean;
+}) {
+  const headingId = `seccion-${section.kind}`;
+
   return (
-    <nav aria-label={label} className="flex flex-wrap items-center gap-3">
-      <span className={`${eyebrow} w-24 shrink-0`}>{label}</span>
-      <div className="glass flex flex-wrap gap-1 rounded-2xl p-1">
-        {options.map((option) => (
-          <Link
-            key={option.label}
-            href={option.href}
-            scroll={false}
-            aria-current={option.active ? "true" : undefined}
-            className={`rounded-xl px-3.5 py-1.5 text-sm transition-colors ${
-              option.active ? "bg-ink text-canvas" : "text-ink-soft hover:bg-mist-wash hover:text-ink"
-            }`}
-          >
-            {option.label}
+    <section aria-labelledby={headingId} className="flex flex-col gap-5">
+      <header className="flex flex-col gap-1">
+        <h2 id={headingId} className="text-2xl font-semibold tracking-tight">
+          {KIND_LABELS[section.kind]}
+        </h2>
+        <p className="text-sm text-ink-soft">
+          {pluralize(section.families.length, "modelo", "modelos")}
+          {!filters.equipo && (
+            <>
+              {" · "}
+              <Link href={kindHref(filters, section.kind)} className="text-ink underline underline-offset-4">
+                {FILTER_LINK_LABELS[section.kind]}
+              </Link>
+            </>
+          )}
+        </p>
+      </header>
+
+      {section.families.length === 0 ? (
+        <div className="glass rounded-3xl p-8 text-ink-soft">
+          Ningún modelo encaja con estos filtros.{" "}
+          <Link href={kindHref(filters, section.kind)} className="text-ink underline underline-offset-4">
+            Quitar filtros
           </Link>
-        ))}
-      </div>
-    </nav>
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {section.families.map((family, index) => (
+            <ProductCard
+              key={family.family}
+              family={family}
+              loading={isFirst && index < FIRST_ROW ? "eager" : "lazy"}
+            />
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 

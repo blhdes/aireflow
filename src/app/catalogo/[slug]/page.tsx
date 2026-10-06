@@ -7,6 +7,7 @@ import { ProductGallery } from "@/components/product-gallery";
 import { PurchasePanel, type PanelOffer } from "@/components/purchase-panel";
 import { SpecSheet } from "@/components/spec-sheet";
 import { getCatalog, getFamilyVariants, getProductBySlug } from "@/lib/catalog";
+import { catalogHref, KIND_LABELS } from "@/lib/catalog-filters";
 import { UNIT_TYPE_LABELS } from "@/lib/domain";
 import { formatRoomRange } from "@/lib/format";
 import { productSummary, sizeLabel, sizeSelectorLabel } from "@/lib/product-display";
@@ -51,6 +52,10 @@ export default async function ProductPage({ params }: PageProps<"/catalogo/[slug
       <nav aria-label="Ruta" className="text-sm text-ink-faint">
         <Link href="/catalogo" className="hover:text-ink">
           Catálogo
+        </Link>
+        <span className="px-2">/</span>
+        <Link href={catalogHref({ equipo: product.specs.kind })} className="hover:text-ink">
+          {KIND_LABELS[product.specs.kind]}
         </Link>
         <span className="px-2">/</span>
         <span className="text-ink-soft">

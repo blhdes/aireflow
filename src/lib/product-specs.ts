@@ -20,6 +20,8 @@ export const ceilingFanSpecsSchema = z.object({
   kind: z.literal("ventilador"),
   diameterCm: z.number().positive(),
   blades: z.number().int().positive(),
+  /** The blades fold away when the fan stops, so it looks like a ceiling light. */
+  retractableBlades: z.boolean(),
   motor: z.enum(["DC", "AC"]),
   speeds: z.number().int().positive(),
   /** Power of the fan at its top speed, light not included. */
@@ -50,3 +52,8 @@ export type ProductSpecs = z.infer<typeof productSpecsSchema>;
 export type AirConditionerSpecs = z.infer<typeof airConditionerSpecsSchema>;
 export type CeilingFanSpecs = z.infer<typeof ceilingFanSpecsSchema>;
 export type ProductKind = ProductSpecs["kind"];
+
+/** The second digit of the IP code is the protection against water: 4 or more resists splashes. */
+export function resistsSplashing(ipRating: number): boolean {
+  return ipRating % 10 >= 4;
+}
