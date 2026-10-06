@@ -26,7 +26,7 @@ export type ProductImage = { src: string; alt: string; width: number; height: nu
 
 /**
  * One sellable model (a specific capacity or size), independent of who sells it.
- * Capacities of the same range share a `family` and its photos.
+ * Capacities of the same range share a `family`, and usually its photos.
  */
 export const products = sqliteTable("products", {
   id: text("id").primaryKey(),
@@ -48,10 +48,11 @@ export const products = sqliteTable("products", {
   specs: text("specs", { mode: "json" }).$type<ProductSpecs>(),
   /**
    * Room size it suits, in m². Can be a decimal (Faro gives 17,6 m²): SQLite stores the
-   * exact number even in an integer column. 0 as minimum means "up to the maximum".
+   * exact number even in an integer column. 0 as minimum means "up to the maximum", and
+   * no maximum means "more than the minimum" (Mantra gives "más de 20 m²").
    */
   roomMinM2: integer("room_min_m2").notNull(),
-  roomMaxM2: integer("room_max_m2").notNull(),
+  roomMaxM2: integer("room_max_m2"),
   /** Controllable from a phone app. */
   wifi: integer("wifi", { mode: "boolean" }).notNull(),
   warrantyYears: integer("warranty_years").notNull(),

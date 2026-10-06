@@ -1,6 +1,7 @@
 import {
   Cog,
   Diameter,
+  Droplets,
   Fan,
   FlaskConical,
   Gauge,
@@ -75,6 +76,11 @@ function ceilingFanRows(product: CatalogProduct): Spec[] {
     { icon: Cog, label: "Motor", value: `${specs.motor}, ${specs.speeds} velocidades` },
     { icon: Wind, label: "Caudal de aire máximo", value: `${formatNumber(specs.maxAirflowM3Min)} m³/min` },
     { icon: Zap, label: "Consumo máximo del ventilador", value: `${formatNumber(specs.maxPowerW)} W` },
+    {
+      icon: Volume1,
+      label: "Nivel sonoro",
+      value: `${formatNumber(specs.noiseDb.min)} a ${formatNumber(specs.noiseDb.max)} dB`,
+    },
     { icon: Fan, label: "Palas", value: String(specs.blades) },
     {
       icon: Lightbulb,
@@ -85,5 +91,11 @@ function ceilingFanRows(product: CatalogProduct): Spec[] {
     },
     { icon: RefreshCcw, label: "Función invierno", value: specs.reversible ? "Sí, invierte el giro" : "No" },
     { icon: SlidersHorizontal, label: "Control", value: specs.control },
+    { icon: Droplets, label: "Protección", value: ipProtection(specs.ipRating) },
   ];
+}
+
+/** The second digit of the IP code is the protection against water: 4 or more resists splashes. */
+function ipProtection(ipRating: number): string {
+  return ipRating % 10 >= 4 ? `IP${ipRating}, resiste salpicaduras de agua` : `IP${ipRating}, solo para interior`;
 }

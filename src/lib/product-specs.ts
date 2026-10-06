@@ -26,6 +26,10 @@ export const ceilingFanSpecsSchema = z.object({
   maxPowerW: z.number().positive(),
   /** Air moved at the top speed. */
   maxAirflowM3Min: z.number().positive(),
+  /** Sound level at the lowest and the highest speed, as the manufacturer gives it. */
+  noiseDb: z.object({ min: z.number().positive(), max: z.number().positive() }),
+  /** IP code as a number: 20 is indoor only, 44 resists splashing water. */
+  ipRating: z.number().int().nonnegative(),
   /** Built-in light, or null for fans without one. */
   light: z
     .object({

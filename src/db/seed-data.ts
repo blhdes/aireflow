@@ -33,10 +33,11 @@ function roomRange(coolingKw: number): [number, number] {
   return [35, 50];
 }
 
-function photos(family: { family: string; brand: string; series: string; photoViews: string[] }): ProductImage[] {
-  return family.photoViews.map((view, index) => ({
-    src: `/products/${family.family}/${index + 1}.webp`,
-    alt: `${family.brand} ${family.series}, ${view}`,
+/** Photos in /public/products/<folder>/, numbered in the order of `views`. */
+function photos(folder: string, name: string, views: string[]): ProductImage[] {
+  return views.map((view, index) => ({
+    src: `/products/${folder}/${index + 1}.webp`,
+    alt: `${name}, ${view}`,
     width: 1600,
     height: 1000,
   }));
@@ -77,7 +78,7 @@ function airConditionerProducts(family: AirConditionerFamily): NewProduct[] {
       featured: family.featured,
       summary: family.summary,
       features: family.features,
-      images: photos(family),
+      images: photos(family.family, `${family.brand} ${family.series}`, family.photoViews),
       datasheetUrl: family.datasheetUrl,
     };
   });
@@ -96,11 +97,13 @@ function ceilingFanProducts(family: CeilingFanFamily): NewProduct[] {
     specs: {
       kind: "ventilador",
       diameterCm: variant.diameterCm,
-      blades: family.blades,
+      blades: variant.blades ?? family.blades,
       motor: family.motor,
       speeds: variant.speeds,
       maxPowerW: variant.maxPowerW,
       maxAirflowM3Min: variant.maxAirflowM3Min,
+      noiseDb: variant.noiseDb,
+      ipRating: family.ipRating,
       light: variant.light,
       reversible: family.reversible,
       control: family.control,
@@ -113,7 +116,10 @@ function ceilingFanProducts(family: CeilingFanFamily): NewProduct[] {
     featured: family.featured,
     summary: family.summary,
     features: family.features,
-    images: photos(family),
+    // A size that looks different (e.g. fewer blades) brings its own photos.
+    images: variant.photos
+      ? photos(variant.photos.folder, `${family.brand} ${variant.name}`, variant.photos.views)
+      : photos(family.family, `${family.brand} ${family.series}`, family.photoViews),
     datasheetUrl: variant.datasheetUrl,
   }));
 }

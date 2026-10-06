@@ -53,7 +53,9 @@ export function applyCatalogFilters(
 
   const matches = catalog.filter((product) => {
     if (filters.tipo && product.type !== filters.tipo) return false;
-    if (room && !(product.roomMaxM2 > room.min && product.roomMinM2 < room.max)) return false;
+    // No maximum means "more than the minimum", so it reaches every larger room.
+    const roomMax = product.roomMaxM2 ?? Number.POSITIVE_INFINITY;
+    if (room && !(roomMax > room.min && product.roomMinM2 < room.max)) return false;
     return true;
   });
 
