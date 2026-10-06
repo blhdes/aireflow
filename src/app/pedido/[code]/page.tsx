@@ -5,13 +5,15 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { InstallerAvatar } from "@/components/installer-avatar";
 import { OrderFacts } from "@/components/order-facts";
+import { OrderProgress } from "@/components/order-progress";
 import { ReviewForm } from "@/components/review-form";
-import { StatusTimeline } from "@/components/status-timeline";
 import { requireSession } from "@/lib/auth";
-import type { OrderStatus } from "@/lib/domain";
+import { INSTALL_WINDOW_PHRASES } from "@/lib/domain";
+import { capitalize, formatDate, formatWeekdayDate } from "@/lib/format";
+import { daysFromToday } from "@/lib/install-dates";
 import { ORDER_CODE_PATTERN } from "@/lib/order-code";
 import { mediaUrl } from "@/lib/installers";
-import { getOrderByCode } from "@/lib/orders";
+import { getOrderByCode, type OrderWithItems } from "@/lib/orders";
 import { buttonStyles, container, eyebrow } from "@/lib/styles";
 
 export const metadata: Metadata = {
@@ -29,19 +31,47 @@ const SUPPORT_TOPICS: { icon: LucideIcon; label: string }[] = [
 
 const INSTALLED_TEXT = "Esta página es el historial de tu equipo de por vida.";
 
-/** What the customer reads at the top, depending on how far the order has gone. */
-const CUSTOMER_HEADINGS: Record<OrderStatus, { title: (firstName: string) => string; text: string }> = {
-  recibido: {
-    title: (firstName) => `Gracias, ${firstName}. Hemos recibido tu pedido.`,
-    text: "Te llamaremos para confirmar la fecha. Esta página es el historial de tu equipo: aquí verás cada paso.",
-  },
-  instalacion_programada: {
-    title: (firstName) => `${firstName}, tu instalación está programada.`,
-    text: "Tu técnico ya tiene asignada la instalación. Esta página es el historial de tu equipo: aquí verás cada paso.",
-  },
-  instalado: { title: (firstName) => `${firstName}, tu equipo ya está instalado.`, text: INSTALLED_TEXT },
-  en_seguimiento: { title: (firstName) => `${firstName}, tu equipo ya está instalado.`, text: INSTALLED_TEXT },
-};
+const RELATIVE_DAYS: Partial<Record<number, string>> = { 0: "hoy", 1: "mañana" };
+
+type Heading = { title: string; text: string };
+
+/** What the customer reads above the progress bar: where the order is and the one date that matters now. */
+function customerHeading(order: OrderWithItems, firstName: string, now: Date): Heading {
+  switch (order.status) {
+    case "recibido":
+      return {
+        title: `Gracias, ${firstName}. Hemos recibido tu pedido.`,
+        text: "Te llamaremos para confirmar la fecha de instalación.",
+      };
+    case "instalacion_programada":
+      return scheduledHeading(order, firstName, now);
+    case "instalado":
+    case "en_seguimiento":
+      return {
+        title: `${firstName}, tu equipo ya está instalado.`,
+        text: order.installedAt ? `Instalado el ${formatDate(order.installedAt)}. ${INSTALLED_TEXT}` : INSTALLED_TEXT,
+      };
+  }
+}
+
+function scheduledHeading(order: OrderWithItems, firstName: string, now: Date): Heading {
+  const scheduled = `${firstName}, tu instalación está programada.`;
+  // Confirmed before the agreed date was saved with the order.
+  if (!order.scheduledDate || !order.scheduledWindow) {
+    return { title: scheduled, text: "Tu técnico ya tiene asignada la instalación." };
+  }
+
+  const date = formatWeekdayDate(order.scheduledDate);
+  const timeWindow = INSTALL_WINDOW_PHRASES[order.scheduledWindow];
+  const days = daysFromToday(order.scheduledDate, now);
+  // The day has passed but the technician hasn't marked it installed yet: state the date, promise nothing.
+  if (days < 0) return { title: scheduled, text: `${capitalize(date)}, ${timeWindow}.` };
+
+  return {
+    title: `${firstName}, tu instalación es ${RELATIVE_DAYS[days] ?? `el ${date}`}.`,
+    text: `${capitalize(timeWindow)}.`,
+  };
+}
 
 export default function OrderPage({ params }: PageProps<"/pedido/[code]">) {
   return (
@@ -66,29 +96,27 @@ async function OrderDetails({ params }: Pick<PageProps<"/pedido/[code]">, "param
   const isAssignedInstaller = order.installer?.userId === session.user.id;
   if (!isCustomer && !isAssignedInstaller && session.user.role !== "admin") notFound();
 
-  const firstName = order.customerName.split(" ")[0];
   const installed = order.status === "instalado" || order.status === "en_seguimiento";
-  const heading = CUSTOMER_HEADINGS[order.status];
+  const heading = isCustomer
+    ? customerHeading(order, order.customerName.split(" ")[0], new Date())
+    : { title: `Pedido de ${order.customerName}`, text: `Teléfono del cliente: ${order.phone}` };
 
   return (
     <div className="flex flex-col gap-10">
-      <header className="flex max-w-2xl flex-col gap-3">
-        <p className={eyebrow}>Pedido {order.code}</p>
-        <h1 className="text-4xl font-semibold tracking-tight text-balance">
-          {isCustomer ? heading.title(firstName) : `Pedido de ${order.customerName}`}
-        </h1>
-        <p className="text-pretty text-ink-soft">
-          {isCustomer ? heading.text : `Teléfono del cliente: ${order.phone}`}
-        </p>
+      {/* Same columns as the content below, so the bar lines up with the cards. */}
+      <header className="grid gap-6 lg:grid-cols-[1fr_24rem]">
+        <div className="flex flex-col gap-8">
+          <div className="flex max-w-2xl flex-col gap-3">
+            <p className={eyebrow}>Pedido {order.code}</p>
+            <h1 className="text-4xl font-semibold tracking-tight text-balance">{heading.title}</h1>
+            <p className="text-pretty text-ink-soft">{heading.text}</p>
+          </div>
+          <OrderProgress status={order.status} />
+        </div>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_24rem] lg:items-start">
         <div className="flex flex-col gap-6">
-          <section className="glass flex flex-col gap-6 rounded-3xl p-6 sm:p-8">
-            <h2 className={eyebrow}>Seguimiento</h2>
-            <StatusTimeline status={order.status} />
-          </section>
-
           <section className="glass flex flex-col gap-4 rounded-3xl p-6 sm:p-8">
             <h2 className={eyebrow}>Tu técnico</h2>
             {order.installer ? (

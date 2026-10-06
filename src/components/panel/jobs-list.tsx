@@ -1,19 +1,14 @@
 import { CalendarDays, MapPin, Phone, StickyNote, UserRound } from "lucide-react";
 import Link from "next/link";
-import { advanceJob } from "@/app/actions/installers";
-import { INSTALL_WINDOW_LABELS, ORDER_STATUS_COPY } from "@/lib/domain";
-import { formatIsoDate } from "@/lib/format";
+import { advanceJob } from "@/app/actions/jobs";
+import { INSTALL_WINDOW_LABELS, INSTALL_WINDOWS, ORDER_STATUS_LABELS } from "@/lib/domain";
+import { formatVisit } from "@/lib/format";
+import { isSchedulableDate, scheduleDateBounds } from "@/lib/install-dates";
 import type { OwnInstaller } from "@/lib/installers";
-import { buttonStyles } from "@/lib/styles";
+import { buttonStyles, fieldStyles } from "@/lib/styles";
 import { ORDER_STATUS_ICONS } from "../domain-icons";
 
 type Job = OwnInstaller["orders"][number];
-
-/** The next step the technician can confirm for a job, if any. */
-const NEXT_STEP: Partial<Record<Job["status"], { step: "programar" | "instalado"; label: string }>> = {
-  recibido: { step: "programar", label: "Fecha confirmada con el cliente" },
-  instalacion_programada: { step: "instalado", label: "Marcar como instalado" },
-};
 
 const detailIcon = "mt-0.5 size-4 shrink-0 text-mist-deep";
 
@@ -22,10 +17,11 @@ export function JobsList({ jobs }: { jobs: Job[] }) {
     return <p className="text-sm text-ink-soft">Todavía no tienes trabajos asignados.</p>;
   }
 
+  const dateBounds = scheduleDateBounds();
+
   return (
     <ul className="flex flex-col gap-3">
       {jobs.map((job) => {
-        const next = NEXT_STEP[job.status];
         const StatusIcon = ORDER_STATUS_ICONS[job.status];
         return (
           <li key={job.id} className="flex flex-col gap-4 rounded-2xl bg-field p-4 ring-1 ring-field-ring ring-inset">
@@ -35,7 +31,7 @@ export function JobsList({ jobs }: { jobs: Job[] }) {
               </Link>
               <span className="flex items-center gap-1.5 text-sm text-mist-deep">
                 <StatusIcon aria-hidden="true" className="size-4 shrink-0" />
-                {ORDER_STATUS_COPY[job.status].label}
+                {ORDER_STATUS_LABELS[job.status]}
               </span>
             </div>
             <ul className="flex flex-col gap-2 text-sm text-ink-soft">
@@ -55,8 +51,7 @@ export function JobsList({ jobs }: { jobs: Job[] }) {
               </li>
               <li className="flex gap-2.5">
                 <CalendarDays aria-hidden="true" className={detailIcon} />
-                Preferencia: {formatIsoDate(job.preferredDate)},{" "}
-                {INSTALL_WINDOW_LABELS[job.installWindow].toLowerCase()}
+                {formatVisit(job)}
               </li>
               {job.notes && (
                 <li className="flex gap-2.5">
@@ -65,12 +60,53 @@ export function JobsList({ jobs }: { jobs: Job[] }) {
                 </li>
               )}
             </ul>
-            {next && (
+            {job.status === "recibido" && (
+              // The customer's preference comes filled in; the technician changes it if they agreed another day.
               <form action={advanceJob}>
                 <input type="hidden" name="orderId" value={job.id} />
-                <input type="hidden" name="step" value={next.step} />
+                <input type="hidden" name="step" value="programar" />
+                <fieldset className="flex flex-col gap-3">
+                  <legend className="mb-3 text-sm font-medium">Fecha acordada con el cliente</legend>
+                  <div className="flex flex-wrap gap-3">
+                    <input
+                      type="date"
+                      name="scheduledDate"
+                      aria-label="Día de la instalación"
+                      required
+                      min={dateBounds.min}
+                      max={dateBounds.max}
+                      defaultValue={isSchedulableDate(job.preferredDate) ? job.preferredDate : undefined}
+                      className={`${fieldStyles} h-11 sm:w-44`}
+                    />
+                    {INSTALL_WINDOWS.map((window) => (
+                      <label
+                        key={window}
+                        className="flex cursor-pointer items-center gap-3 rounded-xl bg-field px-4 py-3 text-sm ring-1 ring-field-ring ring-inset has-checked:ring-2 has-checked:ring-mist-deep"
+                      >
+                        <input
+                          type="radio"
+                          name="scheduledWindow"
+                          value={window}
+                          required
+                          defaultChecked={window === job.installWindow}
+                          className="size-4 accent-mist-deep"
+                        />
+                        {INSTALL_WINDOW_LABELS[window]}
+                      </label>
+                    ))}
+                    <button type="submit" className={buttonStyles.glass}>
+                      Confirmar fecha
+                    </button>
+                  </div>
+                </fieldset>
+              </form>
+            )}
+            {job.status === "instalacion_programada" && (
+              <form action={advanceJob}>
+                <input type="hidden" name="orderId" value={job.id} />
+                <input type="hidden" name="step" value="instalado" />
                 <button type="submit" className={buttonStyles.glass}>
-                  {next.label}
+                  Marcar como instalado
                 </button>
               </form>
             )}

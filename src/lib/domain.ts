@@ -22,23 +22,11 @@ export const ORDER_STATUSES = [
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-export const ORDER_STATUS_COPY: Record<OrderStatus, { label: string; description: string }> = {
-  recibido: {
-    label: "Pedido recibido",
-    description: "Confirmamos la disponibilidad con el distribuidor y te llamamos para cerrar la fecha.",
-  },
-  instalacion_programada: {
-    label: "Instalación programada",
-    description: "Un técnico certificado tiene asignada tu instalación.",
-  },
-  instalado: {
-    label: "Equipo instalado",
-    description: "El técnico ha instalado el equipo y comprobado que funciona correctamente.",
-  },
-  en_seguimiento: {
-    label: "Seguimiento activo",
-    description: "Cada avería, duda o revisión queda registrada en el historial de tu equipo.",
-  },
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  recibido: "Pedido recibido",
+  instalacion_programada: "Instalación programada",
+  instalado: "Equipo instalado",
+  en_seguimiento: "Seguimiento activo",
 };
 
 export const INSTALL_WINDOWS = ["manana", "tarde"] as const;
@@ -47,6 +35,15 @@ export type InstallWindow = (typeof INSTALL_WINDOWS)[number];
 export const INSTALL_WINDOW_LABELS: Record<InstallWindow, string> = {
   manana: "Mañana, de 9:00 a 14:00",
   tarde: "Tarde, de 15:00 a 20:00",
+};
+
+/**
+ * The window inside a sentence. "Mañana" alone could read as "tomorrow" next to a date,
+ * so sentences say "por la mañana".
+ */
+export const INSTALL_WINDOW_PHRASES: Record<InstallWindow, string> = {
+  manana: "por la mañana, de 9:00 a 14:00",
+  tarde: "por la tarde, de 15:00 a 20:00",
 };
 
 /** Installers work on their own (autónomos) or as a company. Both are promoted the same way. */

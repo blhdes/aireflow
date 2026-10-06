@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { signOut } from "@/app/actions/auth";
 import { ORDER_STATUS_ICONS } from "@/components/domain-icons";
 import { requireSession } from "@/lib/auth";
-import { ORDER_STATUS_COPY } from "@/lib/domain";
+import { ORDER_STATUS_LABELS } from "@/lib/domain";
 import { formatDateTime, formatEuros } from "@/lib/format";
 import { getOrdersForUser } from "@/lib/orders";
 import { buttonStyles, container, eyebrow } from "@/lib/styles";
@@ -87,7 +87,7 @@ async function AccountContent() {
                       <span className="font-semibold tabular-nums">{formatEuros(order.totalCents)}</span>
                       <span className="flex items-center gap-1.5 text-sm text-mist-deep">
                         <StatusIcon aria-hidden="true" className="size-4 shrink-0" />
-                        {ORDER_STATUS_COPY[order.status].label}
+                        {ORDER_STATUS_LABELS[order.status]}
                       </span>
                     </span>
                   </Link>

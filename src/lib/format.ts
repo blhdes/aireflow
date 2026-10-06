@@ -1,3 +1,5 @@
+import { INSTALL_WINDOW_PHRASES, type InstallWindow } from "./domain";
+
 const wholeEuros = new Intl.NumberFormat("es-ES", {
   style: "currency",
   currency: "EUR",
@@ -52,8 +54,48 @@ export function formatIsoDate(isoDate: string): string {
   return longDate.format(new Date(`${isoDate}T00:00:00Z`));
 }
 
+const weekdayDate = new Intl.DateTimeFormat("es-ES", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+});
+
+/** "2026-10-14" becomes "miércoles 14 de octubre", as in "el miércoles 14 de octubre". */
+export function formatWeekdayDate(isoDate: string): string {
+  // Intl writes "miércoles, 14 de octubre": running text drops that comma.
+  return weekdayDate.format(new Date(`${isoDate}T00:00:00Z`)).replace(",", "");
+}
+
+type VisitDates = {
+  preferredDate: string;
+  installWindow: InstallWindow;
+  scheduledDate: string | null;
+  scheduledWindow: InstallWindow | null;
+};
+
+/** The date agreed with the technician, or the customer's preference until there is one. */
+export function formatVisit(order: VisitDates): string {
+  if (order.scheduledDate && order.scheduledWindow) {
+    return `Fecha acordada: ${formatIsoDate(order.scheduledDate)}, ${INSTALL_WINDOW_PHRASES[order.scheduledWindow]}`;
+  }
+  return `Preferencia: ${formatIsoDate(order.preferredDate)}, ${INSTALL_WINDOW_PHRASES[order.installWindow]}`;
+}
+
+const spainDate = new Intl.DateTimeFormat("es-ES", { dateStyle: "long", timeZone: "Europe/Madrid" });
+
+/** A moment as its day in Spain: "14 de octubre de 2026". */
+export function formatDate(date: Date): string {
+  return spainDate.format(date);
+}
+
 export function formatDateTime(date: Date): string {
   return dateTime.format(date);
+}
+
+/** "por la mañana" becomes "Por la mañana", to open a sentence. */
+export function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export function pluralize(count: number, singular: string, plural: string): string {

@@ -1,5 +1,4 @@
-import { INSTALL_WINDOW_LABELS } from "@/lib/domain";
-import { formatDateTime, formatEuros, formatIsoDate } from "@/lib/format";
+import { formatDateTime, formatEuros, formatVisit } from "@/lib/format";
 import type { OrderWithItems } from "@/lib/orders";
 import { eyebrow } from "@/lib/styles";
 
@@ -13,9 +12,7 @@ export function OrderFacts({ order }: { order: OrderWithItems }) {
         <p>
           {order.postalCode} {order.city}
         </p>
-        <p className="text-ink-soft">
-          Preferencia: {formatIsoDate(order.preferredDate)}, {INSTALL_WINDOW_LABELS[order.installWindow].toLowerCase()}
-        </p>
+        <p className="text-ink-soft">{formatVisit(order)}</p>
         {order.notes && <p className="text-ink-soft">Notas: {order.notes}</p>}
       </section>
 

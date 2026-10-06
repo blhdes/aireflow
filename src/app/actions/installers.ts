@@ -5,9 +5,8 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
-import { installerPhotos, installers, orders, user } from "@/db/schema";
+import { installerPhotos, installers, user } from "@/db/schema";
 import { getSession } from "@/lib/auth";
-import type { OrderStatus } from "@/lib/domain";
 import { readFormValues } from "@/lib/form-state";
 import { lookupPostalCode } from "@/lib/geo";
 import {
@@ -218,40 +217,5 @@ export async function deleteInstallerPhoto(formData: FormData): Promise<void> {
 
   await db.delete(installerPhotos).where(eq(installerPhotos.id, photo.id));
   await deleteMedia(photo.storageKey);
-  updateTag(INSTALLERS_TAG);
-}
-
-/** The two steps an installer can move a job through. */
-const JOB_TRANSITIONS: Record<"programar" | "instalado", { from: OrderStatus; to: OrderStatus }> = {
-  programar: { from: "recibido", to: "instalacion_programada" },
-  // Once installed, lifelong follow-up starts right away.
-  instalado: { from: "instalacion_programada", to: "en_seguimiento" },
-};
-
-export async function advanceJob(formData: FormData): Promise<void> {
-  const session = await getSession();
-  if (!session) redirect("/entrar?next=/panel");
-  const installerId = await ownInstallerId(session.user.id);
-  if (!installerId) redirect("/instaladores/alta");
-
-  const orderId = z.string().min(1).max(64).parse(formData.get("orderId"));
-  const step = z.enum(["programar", "instalado"]).parse(formData.get("step"));
-  const transition = JOB_TRANSITIONS[step];
-
-  const updated = await db
-    .update(orders)
-    .set({ status: transition.to })
-    .where(
-      and(
-        eq(orders.id, orderId),
-        eq(orders.installerId, installerId),
-        eq(orders.status, transition.from),
-      ),
-    )
-    .returning({ id: orders.id });
-  if (updated.length === 0) {
-    throw new Error(`advanceJob: order ${orderId} can't move to "${transition.to}" for this installer`);
-  }
-
   updateTag(INSTALLERS_TAG);
 }

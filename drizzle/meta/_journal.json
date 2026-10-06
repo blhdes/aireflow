@@ -36,6 +36,13 @@
       "when": 1791282361991,
       "tag": "0004_room_max_optional",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1791295201411,
+      "tag": "0005_order_schedule",
+      "breakpoints": true
     }
   ]
 }

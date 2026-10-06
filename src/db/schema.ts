@@ -100,6 +100,11 @@ export const orders = sqliteTable("orders", {
   city: text("city").notNull(),
   preferredDate: text("preferred_date").notNull(),
   installWindow: text("install_window", { enum: INSTALL_WINDOWS }).notNull(),
+  /** Day (YYYY-MM-DD) and time window agreed with the customer. Null until the technician confirms them. */
+  scheduledDate: text("scheduled_date"),
+  scheduledWindow: text("scheduled_window", { enum: INSTALL_WINDOWS }),
+  /** When the technician marked the job as installed. */
+  installedAt: integer("installed_at", { mode: "timestamp" }),
   notes: text("notes"),
   equipmentCents: integer("equipment_cents").notNull(),
   installCents: integer("install_cents").notNull(),
