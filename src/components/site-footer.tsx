@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { servedProvincesText } from "@/lib/service-area";
 import { container } from "@/lib/styles";
+import { Tweak } from "./tweak";
 
 const footerLink = "hover:text-ink";
 
@@ -18,9 +19,16 @@ export function SiteFooter() {
             <Link href="/catalogo" className={footerLink}>
               Catálogo
             </Link>
-            <Link href="/como-funciona" className={footerLink}>
-              Cómo funciona
-            </Link>
+            <Tweak
+              id="pagina"
+              inline
+              before={null}
+              after={
+                <Link href="/como-funciona" className={footerLink}>
+                  Cómo funciona
+                </Link>
+              }
+            />
             <Link href="/instaladores" className={footerLink}>
               Instaladores
             </Link>

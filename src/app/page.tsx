@@ -1,4 +1,4 @@
-import { MapPin } from "lucide-react";
+import { AirVent, History, MapPin, Wrench, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { INSTALLER_MODE_ICONS } from "@/components/domain-icons";
@@ -10,6 +10,7 @@ import {
 } from "@/components/how-it-works/customer-previews";
 import { StepColumns, type HowItWorksStep } from "@/components/how-it-works/step-layouts";
 import { ProductCard } from "@/components/product-card";
+import { Tweak } from "@/components/tweak";
 import { getCatalog, getHighlightProduct, groupByFamily, installedPriceCents } from "@/lib/catalog";
 import { INSTALLER_MODE_COPY, INSTALLER_MODES } from "@/lib/domain";
 import { formatEuros } from "@/lib/format";
@@ -26,18 +27,22 @@ export default async function HomePage() {
   const highlightPrice = highlight ? installedPriceCents(highlight) : null;
 
   // The short version of /como-funciona, each step with the screen where it happens.
-  const steps: HowItWorksStep[] = [
+  // The icons are for the "antes" version of the tweak (see lib/tweaks.ts).
+  const steps: (HowItWorksStep & { icon: LucideIcon })[] = [
     {
+      icon: AirVent,
       title: "Eliges el modelo",
       text: "Comparamos el mismo equipo en varios distribuidores y te mostramos el precio final con la instalación incluida.",
       preview: highlight && <ProductPreview product={highlight} />,
     },
     {
+      icon: Wrench,
       title: "Un técnico lo instala",
       text: "Eliges a tu técnico por valoración, por cercanía o dejas que lo asignemos. Acude el día que acordamos contigo y comprueba que todo funciona.",
       preview: <ScheduledOrderPreview />,
     },
     {
+      icon: History,
       title: "Lo cuidamos de por vida",
       text: "Averías, dudas, revisiones y reparaciones quedarán en el historial de tu equipo, con tu técnico a cargo.",
       preview: <FollowUpPreview />,
@@ -60,9 +65,19 @@ export default async function HomePage() {
             <Link href="/catalogo" className={buttonStyles.primary}>
               Ver catálogo
             </Link>
-            <Link href="/como-funciona" className={buttonStyles.glass}>
-              Cómo funciona
-            </Link>
+            <Tweak
+              id="pagina"
+              before={
+                <Link href="#como-funciona" className={buttonStyles.glass}>
+                  Cómo funciona
+                </Link>
+              }
+              after={
+                <Link href="/como-funciona" className={buttonStyles.glass}>
+                  Cómo funciona
+                </Link>
+              }
+            />
           </div>
           <p className="flex items-center gap-1.5 text-sm text-ink-faint">
             <MapPin aria-hidden="true" className="size-4 shrink-0" />
@@ -155,21 +170,47 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className={`${container} py-16`}>
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <div className="flex flex-col gap-2">
-            <h2 className="text-2xl font-semibold tracking-tight">Cómo funciona</h2>
-            <p className="text-sm text-ink-soft">Las mismas pantallas que verás tú, con datos de ejemplo.</p>
-          </div>
-          <Link
-            href="/como-funciona"
-            className="shrink-0 text-sm text-ink-soft underline-offset-4 hover:text-ink hover:underline"
-          >
-            Paso a paso
-          </Link>
-        </div>
-        <StepColumns steps={steps} columns={3} />
-      </section>
+      {/* Where the hero button lands when there's no /como-funciona page (the "pagina" tweak). */}
+      <div id="como-funciona" className="scroll-mt-24">
+        <Tweak
+          id="portada"
+          before={
+            <section className={`${container} py-16`}>
+              <h2 className="mb-8 text-2xl font-semibold tracking-tight">Cómo funciona</h2>
+              <div className="grid gap-4 md:grid-cols-3">
+                {steps.map((step) => (
+                  <FeatureCard key={step.title} icon={step.icon} title={step.title} text={step.text} />
+                ))}
+              </div>
+            </section>
+          }
+          after={
+            <section className={`${container} py-16`}>
+              <div className="mb-8 flex items-end justify-between gap-4">
+                <div className="flex flex-col gap-2">
+                  <h2 className="text-2xl font-semibold tracking-tight">Cómo funciona</h2>
+                  <p className="text-sm text-ink-soft">
+                    Las mismas pantallas que verás tú, con datos de ejemplo.
+                  </p>
+                </div>
+                <Tweak
+                  id="pagina"
+                  before={null}
+                  after={
+                    <Link
+                      href="/como-funciona"
+                      className="shrink-0 text-sm text-ink-soft underline-offset-4 hover:text-ink hover:underline"
+                    >
+                      Paso a paso
+                    </Link>
+                  }
+                />
+              </div>
+              <StepColumns steps={steps} columns={3} />
+            </section>
+          }
+        />
+      </div>
     </>
   );
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getSession } from "@/lib/auth";
 import { getCartSummary } from "@/lib/cart";
+import { Tweak } from "./tweak";
 
 const navLink = "rounded-full px-3 py-2 text-sm text-ink-soft transition-colors hover:text-ink";
 
@@ -23,9 +24,16 @@ export function SiteHeader() {
           <Link href="/catalogo" className={navLink}>
             Catálogo
           </Link>
-          <Link href="/como-funciona" className={`${navLink} hidden md:inline-flex`}>
-            Cómo funciona
-          </Link>
+          <Tweak
+            id="pagina"
+            inline
+            before={null}
+            after={
+              <Link href="/como-funciona" className={`${navLink} hidden md:inline-flex`}>
+                Cómo funciona
+              </Link>
+            }
+          />
           <Link href="/instaladores" className={`${navLink} hidden sm:inline-flex`}>
             Instaladores
           </Link>

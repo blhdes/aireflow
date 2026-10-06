@@ -7,6 +7,7 @@ import { EmptyCart } from "@/components/empty-cart";
 import { ReceivedOrderPreview } from "@/components/how-it-works/customer-previews";
 import { IconList, type IconListItem } from "@/components/icon-list";
 import { OrderSummary } from "@/components/order-summary";
+import { Tweak } from "@/components/tweak";
 import { getSession } from "@/lib/auth";
 import { getCartSummary } from "@/lib/cart";
 import { installDateBounds } from "@/lib/install-dates";
@@ -60,10 +61,16 @@ async function CheckoutContents() {
         </div>
         {/* With their own name: the page they'll land on after "Confirmar pedido". */}
         {session && (
-          <div className="flex flex-col gap-3">
-            <h3 className={eyebrow}>Así verás tu pedido</h3>
-            <ReceivedOrderPreview firstName={session.user.name.split(" ")[0]} />
-          </div>
+          <Tweak
+            id="checkout"
+            before={null}
+            after={
+              <div className="flex flex-col gap-3">
+                <h3 className={eyebrow}>Así verás tu pedido</h3>
+                <ReceivedOrderPreview firstName={session.user.name.split(" ")[0]} />
+              </div>
+            }
+          />
         )}
       </OrderSummary>
     </div>
