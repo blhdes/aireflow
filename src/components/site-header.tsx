@@ -23,6 +23,9 @@ export function SiteHeader() {
           <Link href="/catalogo" className={navLink}>
             Catálogo
           </Link>
+          <Link href="/como-funciona" className={`${navLink} hidden md:inline-flex`}>
+            Cómo funciona
+          </Link>
           <Link href="/instaladores" className={`${navLink} hidden sm:inline-flex`}>
             Instaladores
           </Link>

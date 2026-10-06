@@ -1,20 +1,19 @@
-import { BadgeCheck, CircleAlert, Hourglass, Trash2, type LucideIcon } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { removeInstallerAvatar } from "@/app/actions/installers";
-import { InstallerAvatar } from "@/components/installer-avatar";
 import { InstallerProfileForm } from "@/components/installer-profile-form";
 import { AvatarUploader } from "@/components/panel/avatar-uploader";
 import { JobsList } from "@/components/panel/jobs-list";
+import { InstallerPanelHeader } from "@/components/panel/panel-header";
 import { PhotoGrid } from "@/components/panel/photo-grid";
 import { PhotoUploader } from "@/components/photo-uploader";
 import { ReviewsList } from "@/components/reviews-list";
 import { requireSession } from "@/lib/auth";
-import { INSTALLER_STATUS_LABELS, type InstallerStatus } from "@/lib/domain";
+import { scheduleDateBounds } from "@/lib/install-dates";
 import { getInstallerForUser, mediaUrl } from "@/lib/installers";
-import { container, eyebrow } from "@/lib/styles";
+import { container } from "@/lib/styles";
 
 export const metadata: Metadata = { title: "Panel de instalador", robots: { index: false, follow: false } };
 
@@ -30,57 +29,20 @@ export default function InstallerPanelPage() {
 
 const sectionStyles = "glass flex flex-col gap-6 rounded-3xl p-6 sm:p-8";
 
-const STATUS_ICONS: Record<InstallerStatus, LucideIcon> = {
-  pendiente: Hourglass,
-  verificado: BadgeCheck,
-  suspendido: CircleAlert,
-};
-
 async function PanelContent() {
   const session = await requireSession("/panel");
   const installer = await getInstallerForUser(session.user.id);
   if (!installer) redirect("/instaladores/alta");
 
-  const isPublic = installer.status === "verificado";
-  const StatusIcon = STATUS_ICONS[installer.status];
-
   return (
     <div className="flex flex-col gap-10">
-      <header className="flex flex-col gap-3">
-        <p className={eyebrow}>Panel de instalador</p>
-        <div className="flex items-center gap-4">
-          <InstallerAvatar
-            name={installer.businessName}
-            kind={installer.kind}
-            avatarUrl={installer.avatarKey ? mediaUrl(installer.avatarKey) : null}
-            size="lg"
-          />
-          <h1 className="text-4xl font-semibold tracking-tight">{installer.businessName}</h1>
-        </div>
-        <p className="flex items-center gap-2 text-sm text-ink-soft">
-          <StatusIcon aria-hidden="true" className="size-4 shrink-0 text-mist-deep" />
-          {INSTALLER_STATUS_LABELS[installer.status]}
-          {isPublic && (
-            <>
-              {" · "}
-              <Link href={`/instaladores/${installer.slug}`} className="text-ink underline underline-offset-4">
-                Ver mi perfil público
-              </Link>
-            </>
-          )}
-        </p>
-        {installer.status === "pendiente" && (
-          <p className="max-w-2xl rounded-2xl bg-mist-wash px-4 py-3 text-sm">
-            Estamos revisando tu certificado de gases fluorados. Cuando lo verifiquemos, tu perfil será
-            público y empezarás a recibir instalaciones en tu zona. Mientras tanto, ve subiendo fotos de
-            tus trabajos.
-          </p>
-        )}
-      </header>
+      <InstallerPanelHeader
+        installer={{ ...installer, avatarUrl: installer.avatarKey ? mediaUrl(installer.avatarKey) : null }}
+      />
 
       <section className={sectionStyles}>
         <h2 className="text-xl font-semibold tracking-tight">Trabajos asignados</h2>
-        <JobsList jobs={installer.orders} />
+        <JobsList jobs={installer.orders} dateBounds={scheduleDateBounds()} />
       </section>
 
       <section className={sectionStyles}>

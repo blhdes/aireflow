@@ -1,41 +1,48 @@
-import { AirVent, History, MapPin, Wrench } from "lucide-react";
+import { MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { INSTALLER_MODE_ICONS } from "@/components/domain-icons";
 import { FeatureCard } from "@/components/feature-card";
+import {
+  FollowUpPreview,
+  ProductPreview,
+  ScheduledOrderPreview,
+} from "@/components/how-it-works/customer-previews";
+import { StepColumns, type HowItWorksStep } from "@/components/how-it-works/step-layouts";
 import { ProductCard } from "@/components/product-card";
-import { defaultVariant, getCatalog, groupByFamily, installedPriceCents } from "@/lib/catalog";
+import { getCatalog, getHighlightProduct, groupByFamily, installedPriceCents } from "@/lib/catalog";
 import { INSTALLER_MODE_COPY, INSTALLER_MODES } from "@/lib/domain";
 import { formatEuros } from "@/lib/format";
 import { servedProvincesText } from "@/lib/service-area";
 import { buttonStyles, container, eyebrow } from "@/lib/styles";
-
-const STEPS = [
-  {
-    icon: AirVent,
-    title: "Eliges el modelo",
-    text: "Comparamos el mismo equipo en varios distribuidores y te mostramos el precio final con la instalación incluida.",
-  },
-  {
-    icon: Wrench,
-    title: "Un técnico lo instala",
-    text: "Eliges a tu técnico por valoración, por cercanía o dejas que lo asignemos. Acude el día que elijas y comprueba que todo funciona.",
-  },
-  {
-    icon: History,
-    title: "Lo cuidamos de por vida",
-    text: "Averías, dudas, revisiones y reparaciones quedan registradas en el historial de tu equipo.",
-  },
-];
 
 export default async function HomePage() {
   const catalog = await getCatalog();
   const featured = groupByFamily(catalog)
     .filter((family) => family.featured)
     .slice(0, 4);
-  const highlight = featured[0] ? defaultVariant(featured[0]) : null;
+  const highlight = await getHighlightProduct();
   const highlightPhoto = highlight?.images[0];
   const highlightPrice = highlight ? installedPriceCents(highlight) : null;
+
+  // The short version of /como-funciona, each step with the screen where it happens.
+  const steps: HowItWorksStep[] = [
+    {
+      title: "Eliges el modelo",
+      text: "Comparamos el mismo equipo en varios distribuidores y te mostramos el precio final con la instalación incluida.",
+      preview: highlight && <ProductPreview product={highlight} />,
+    },
+    {
+      title: "Un técnico lo instala",
+      text: "Eliges a tu técnico por valoración, por cercanía o dejas que lo asignemos. Acude el día que acordamos contigo y comprueba que todo funciona.",
+      preview: <ScheduledOrderPreview />,
+    },
+    {
+      title: "Lo cuidamos de por vida",
+      text: "Averías, dudas, revisiones y reparaciones quedarán en el historial de tu equipo, con tu técnico a cargo.",
+      preview: <FollowUpPreview />,
+    },
+  ];
 
   return (
     <>
@@ -53,7 +60,7 @@ export default async function HomePage() {
             <Link href="/catalogo" className={buttonStyles.primary}>
               Ver catálogo
             </Link>
-            <Link href="#como-funciona" className={buttonStyles.glass}>
+            <Link href="/como-funciona" className={buttonStyles.glass}>
               Cómo funciona
             </Link>
           </div>
@@ -148,13 +155,20 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section id="como-funciona" className={`${container} scroll-mt-24 py-16`}>
-        <h2 className="mb-8 text-2xl font-semibold tracking-tight">Cómo funciona</h2>
-        <div className="grid gap-4 md:grid-cols-3">
-          {STEPS.map((step) => (
-            <FeatureCard key={step.title} icon={step.icon} title={step.title} text={step.text} />
-          ))}
+      <section className={`${container} py-16`}>
+        <div className="mb-8 flex items-end justify-between gap-4">
+          <div className="flex flex-col gap-2">
+            <h2 className="text-2xl font-semibold tracking-tight">Cómo funciona</h2>
+            <p className="text-sm text-ink-soft">Las mismas pantallas que verás tú, con datos de ejemplo.</p>
+          </div>
+          <Link
+            href="/como-funciona"
+            className="shrink-0 text-sm text-ink-soft underline-offset-4 hover:text-ink hover:underline"
+          >
+            Paso a paso
+          </Link>
         </div>
+        <StepColumns steps={steps} columns={3} />
       </section>
     </>
   );

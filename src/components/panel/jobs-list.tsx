@@ -3,21 +3,43 @@ import Link from "next/link";
 import { advanceJob } from "@/app/actions/jobs";
 import { INSTALL_WINDOW_LABELS, INSTALL_WINDOWS, ORDER_STATUS_LABELS } from "@/lib/domain";
 import { formatVisit } from "@/lib/format";
-import { isSchedulableDate, scheduleDateBounds } from "@/lib/install-dates";
+import { isWithinBounds, type DateBounds } from "@/lib/install-dates";
 import type { OwnInstaller } from "@/lib/installers";
 import { buttonStyles, fieldStyles } from "@/lib/styles";
 import { ORDER_STATUS_ICONS } from "../domain-icons";
 
-type Job = OwnInstaller["orders"][number];
+type Order = OwnInstaller["orders"][number];
+
+/** What the list shows of a job. The panel passes full orders; the "how it works" miniature, an example. */
+export type JobSummary = Pick<
+  Order,
+  | "id"
+  | "code"
+  | "status"
+  | "customerName"
+  | "address"
+  | "postalCode"
+  | "city"
+  | "phone"
+  | "preferredDate"
+  | "installWindow"
+  | "scheduledDate"
+  | "scheduledWindow"
+  | "notes"
+> & { items: Pick<Order["items"][number], "quantity" | "productName">[] };
 
 const detailIcon = "mt-0.5 size-4 shrink-0 text-mist-deep";
 
-export function JobsList({ jobs }: { jobs: Job[] }) {
+type JobsListProps = {
+  jobs: JobSummary[];
+  /** Days the technician can pick when confirming a date (from today, see scheduleDateBounds). */
+  dateBounds: DateBounds;
+};
+
+export function JobsList({ jobs, dateBounds }: JobsListProps) {
   if (jobs.length === 0) {
     return <p className="text-sm text-ink-soft">Todavía no tienes trabajos asignados.</p>;
   }
-
-  const dateBounds = scheduleDateBounds();
 
   return (
     <ul className="flex flex-col gap-3">
@@ -75,7 +97,7 @@ export function JobsList({ jobs }: { jobs: Job[] }) {
                       required
                       min={dateBounds.min}
                       max={dateBounds.max}
-                      defaultValue={isSchedulableDate(job.preferredDate) ? job.preferredDate : undefined}
+                      defaultValue={isWithinBounds(job.preferredDate, dateBounds) ? job.preferredDate : undefined}
                       className={`${fieldStyles} h-11 sm:w-44`}
                     />
                     {INSTALL_WINDOWS.map((window) => (

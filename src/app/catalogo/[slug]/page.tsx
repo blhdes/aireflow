@@ -4,13 +4,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { IconList } from "@/components/icon-list";
 import { ProductGallery } from "@/components/product-gallery";
-import { PurchasePanel, type PanelOffer } from "@/components/purchase-panel";
+import { PurchasePanel } from "@/components/purchase-panel";
 import { SpecSheet } from "@/components/spec-sheet";
 import { getCatalog, getFamilyVariants, getProductBySlug } from "@/lib/catalog";
 import { catalogHref, KIND_LABELS } from "@/lib/catalog-filters";
 import { UNIT_TYPE_LABELS } from "@/lib/domain";
 import { formatRoomRange } from "@/lib/format";
-import { productSummary, sizeLabel, sizeSelectorLabel } from "@/lib/product-display";
+import { productSummary, sizeLabel, sizeSelectorLabel, toPanelOffers } from "@/lib/product-display";
 import { servedProvincesText } from "@/lib/service-area";
 import { container, eyebrow } from "@/lib/styles";
 
@@ -38,14 +38,7 @@ export default async function ProductPage({ params }: PageProps<"/catalogo/[slug
   if (!product) notFound();
 
   const sizes = await getFamilyVariants(product.family);
-  const panelOffers: PanelOffer[] = product.offers.map((offer) => ({
-    id: offer.id,
-    providerName: offer.provider.name,
-    region: offer.provider.region,
-    priceCents: offer.priceCents,
-    stock: offer.stock,
-    leadDays: offer.leadDays,
-  }));
+  const panelOffers = toPanelOffers(product);
 
   return (
     <div className={`${container} flex flex-col gap-8 pt-10`}>

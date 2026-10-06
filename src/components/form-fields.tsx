@@ -4,20 +4,24 @@ import { eyebrow, fieldStyles } from "@/lib/styles";
 
 const ERROR_TEXT = "text-sm text-[#b4645a]";
 
-/** Props for a text input or textarea: id, styles, saved value and error wiring. */
+/**
+ * Props for a text input or textarea: id, styles, saved value and error wiring.
+ * `idPrefix` keeps ids unique when the same form appears twice on a page (a miniature of it).
+ */
 export function controlProps<Field extends string>(
   state: FormState<Field>,
   field: Field,
-  options: { multiline?: boolean; fallback?: string } = {},
+  options: { multiline?: boolean; fallback?: string; idPrefix?: string } = {},
 ) {
   const error = state.errors?.[field]?.[0];
+  const id = `${options.idPrefix ?? ""}${field}`;
   return {
-    id: field,
+    id,
     name: field,
     defaultValue: state.values?.[field] ?? options.fallback ?? "",
     className: `${fieldStyles} ${options.multiline ? "py-3" : "h-11"}`,
     "aria-invalid": error ? true : undefined,
-    "aria-describedby": error ? `${field}-error` : undefined,
+    "aria-describedby": error ? `${id}-error` : undefined,
   };
 }
 
@@ -28,24 +32,27 @@ export function fieldError<Field extends string>(state: FormState<Field>, field:
 export function Field({
   label,
   name,
+  id = name,
   error,
   hint,
   children,
 }: {
   label: string;
   name: string;
+  /** The control's id when it isn't just the name (see `idPrefix` in controlProps). */
+  id?: string;
   error?: string;
   hint?: string;
   children: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={name} className="text-sm font-medium">
+      <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
       {children}
       {hint && !error && <p className="text-xs text-ink-faint">{hint}</p>}
-      <FieldError id={`${name}-error`} message={error} />
+      <FieldError id={`${id}-error`} message={error} />
     </div>
   );
 }

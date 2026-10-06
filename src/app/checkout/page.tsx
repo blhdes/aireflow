@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CheckoutForm } from "@/components/checkout-form";
 import { EmptyCart } from "@/components/empty-cart";
+import { ReceivedOrderPreview } from "@/components/how-it-works/customer-previews";
 import { IconList, type IconListItem } from "@/components/icon-list";
 import { OrderSummary } from "@/components/order-summary";
 import { getSession } from "@/lib/auth";
@@ -57,6 +58,13 @@ async function CheckoutContents() {
           <h3 className={eyebrow}>Qué pasa después</h3>
           <IconList items={NEXT_STEPS} className="text-ink-soft" />
         </div>
+        {/* With their own name: the page they'll land on after "Confirmar pedido". */}
+        {session && (
+          <div className="flex flex-col gap-3">
+            <h3 className={eyebrow}>Así verás tu pedido</h3>
+            <ReceivedOrderPreview firstName={session.user.name.split(" ")[0]} />
+          </div>
+        )}
       </OrderSummary>
     </div>
   );

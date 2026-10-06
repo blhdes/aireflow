@@ -14,9 +14,12 @@ export function SiteFooter() {
           </Link>
           <p>Aire acondicionado y ventiladores de techo, con instalación y seguimiento de por vida.</p>
           <p>Instalamos en {servedProvincesText}.</p>
-          <p className="flex gap-4">
+          <p className="flex flex-wrap gap-x-4 gap-y-2">
             <Link href="/catalogo" className={footerLink}>
               Catálogo
+            </Link>
+            <Link href="/como-funciona" className={footerLink}>
+              Cómo funciona
             </Link>
             <Link href="/instaladores" className={footerLink}>
               Instaladores

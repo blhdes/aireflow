@@ -1,22 +1,16 @@
-import {
-  BadgeCheck,
-  BriefcaseBusiness,
-  CalendarCheck,
-  FileBadge,
-  FileText,
-  MapPin,
-  Radius,
-  Scale,
-  ShieldCheck,
-  Star,
-  UserPlus,
-  UserRound,
-} from "lucide-react";
+import { BriefcaseBusiness, FileBadge, MapPin, Radius, Scale, ShieldCheck, Star, UserRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { FeatureCard } from "@/components/feature-card";
+import {
+  ApplicationPreview,
+  JobPreview,
+  PendingPanelPreview,
+  SignUpPreview,
+} from "@/components/how-it-works/installer-previews";
+import { StepColumns, type HowItWorksStep } from "@/components/how-it-works/step-layouts";
 import { IconList, type IconListItem } from "@/components/icon-list";
 import { InstallerProfileForm } from "@/components/installer-profile-form";
 import { getSession } from "@/lib/auth";
@@ -53,27 +47,27 @@ const BENEFITS = [
   },
 ];
 
-/** From sign-up to the first job, the way it actually works today. */
-const SIGNUP_STEPS = [
+/** From sign-up to the first job, the way it actually works today, each with its screen. */
+const SIGNUP_STEPS: HowItWorksStep[] = [
   {
-    icon: UserPlus,
     title: "Creas tu cuenta",
     text: "Con tu email y una contraseña. Si ya tienes cuenta en Aireflow, entra con ella.",
+    preview: <SignUpPreview />,
   },
   {
-    icon: FileText,
     title: "Envías tu solicitud",
     text: "Si trabajas por tu cuenta o con una empresa, la zona donde trabajas y tu número de certificado.",
+    preview: <ApplicationPreview />,
   },
   {
-    icon: BadgeCheck,
     title: "Verificamos tu certificado",
     text: "Lo comprobamos antes de publicar tu perfil. Mientras, ya puedes subir fotos de tus trabajos.",
+    preview: <PendingPanelPreview />,
   },
   {
-    icon: CalendarCheck,
     title: "Recibes instalaciones",
-    text: "Tu perfil se hace público y te llegan pedidos de tu zona. La fecha la confirmas desde tu panel.",
+    text: "Tu perfil se hace público y te llegan pedidos de tu zona. El día que acordéis por teléfono lo confirmas desde tu panel.",
+    preview: <JobPreview />,
   },
 ];
 
@@ -94,6 +88,9 @@ export default function InstallerSignupPage() {
           Para quien trabaja por su cuenta y para empresas instaladoras. Aireflow vende el equipo y tú
           lo instalas. Después, el cliente sigue contando contigo para revisiones y averías.
         </p>
+        <Link href="#solicitud" className={`${buttonStyles.primary} mt-3 self-start`}>
+          Darme de alta
+        </Link>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -102,13 +99,12 @@ export default function InstallerSignupPage() {
         ))}
       </div>
 
-      <section className="flex flex-col gap-6">
-        <h2 className="text-xl font-semibold tracking-tight">Cómo funciona el alta</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {SIGNUP_STEPS.map((step) => (
-            <FeatureCard key={step.title} icon={step.icon} title={step.title} text={step.text} />
-          ))}
+      <section className="flex flex-col gap-8">
+        <div className="flex flex-col gap-2">
+          <h2 className="text-xl font-semibold tracking-tight">Cómo funciona el alta</h2>
+          <p className="text-sm text-ink-soft">Las mismas pantallas que verás tú, con datos de ejemplo.</p>
         </div>
+        <StepColumns steps={SIGNUP_STEPS} columns={2} />
       </section>
 
       <section className="flex flex-col gap-4">
@@ -116,7 +112,7 @@ export default function InstallerSignupPage() {
         <IconList items={REQUIREMENTS} className="text-ink-soft" />
       </section>
 
-      <section className="flex flex-col gap-4">
+      <section id="solicitud" className="flex scroll-mt-24 flex-col gap-4">
         <h2 className="text-xl font-semibold tracking-tight">Tu solicitud</h2>
         <Suspense fallback={<div className="glass h-96 rounded-3xl opacity-60" aria-hidden="true" />}>
           <SignupContent />

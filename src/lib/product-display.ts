@@ -1,3 +1,4 @@
+import type { PanelOffer } from "@/components/purchase-panel";
 import type { CatalogFamily, CatalogProduct } from "./catalog";
 import { bestEnergyClass } from "./catalog";
 import { formatKw, formatKwList, formatNumber, formatRoomRange } from "./format";
@@ -40,4 +41,16 @@ export function familySummary(family: CatalogFamily): string {
   const withLight = fans.filter((fan) => fan.light !== null).length;
   const light = withLight === fans.length ? " · con luz" : withLight === 0 ? " · sin luz" : "";
   return `Ø ${diameters} cm · motor ${fans[0]?.motor ?? ""}${light}`;
+}
+
+/** The distributors of a product, as the purchase panel lists them. */
+export function toPanelOffers(product: CatalogProduct): PanelOffer[] {
+  return product.offers.map((offer) => ({
+    id: offer.id,
+    providerName: offer.provider.name,
+    region: offer.provider.region,
+    priceCents: offer.priceCents,
+    stock: offer.stock,
+    leadDays: offer.leadDays,
+  }));
 }

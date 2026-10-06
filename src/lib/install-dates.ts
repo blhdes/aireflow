@@ -43,13 +43,23 @@ export function daysFromToday(isoDate: string, now: Date = new Date()): number {
   return Math.round((day(isoDate) - day(todayInSpain(now))) / DAY_MS);
 }
 
+/** "2026-10-06" plus 8 days is "2026-10-14". */
+export function addDays(isoDate: string, days: number): string {
+  return toIsoDate(new Date(Date.parse(`${isoDate}T00:00:00Z`) + days * DAY_MS));
+}
+
+export type DateBounds = { min: string; max: string };
+
+export function isWithinBounds(isoDate: string, { min, max }: DateBounds): boolean {
+  return isoDate >= min && isoDate <= max;
+}
+
 /** The technician can set any day from today, in case the customer asks to move it. */
-export function scheduleDateBounds(now: Date = new Date()): { min: string; max: string } {
+export function scheduleDateBounds(now: Date = new Date()): DateBounds {
   const min = todayInSpain(now);
-  return { min, max: toIsoDate(new Date(Date.parse(`${min}T00:00:00Z`) + MAX_SCHEDULE_DAYS_AHEAD * DAY_MS)) };
+  return { min, max: addDays(min, MAX_SCHEDULE_DAYS_AHEAD) };
 }
 
 export function isSchedulableDate(isoDate: string, now: Date = new Date()): boolean {
-  const { min, max } = scheduleDateBounds(now);
-  return isoDate >= min && isoDate <= max;
+  return isWithinBounds(isoDate, scheduleDateBounds(now));
 }

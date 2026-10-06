@@ -141,3 +141,9 @@ export async function getFamilyVariants(family: string): Promise<CatalogProduct[
     .filter((product) => product.family === family)
     .toSorted((a, b) => sizeOf(a) - sizeOf(b));
 }
+
+/** The product the site leads with: the first featured range, in the size its card opens. */
+export async function getHighlightProduct(): Promise<CatalogProduct | null> {
+  const family = groupByFamily(await getCatalog()).find((item) => item.featured);
+  return family ? defaultVariant(family) : null;
+}

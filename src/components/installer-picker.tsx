@@ -17,6 +17,8 @@ type InstallerPickerProps = {
   postalCode: string;
   defaultMode?: InstallerMode;
   defaultInstallerId?: string;
+  /** Fixed technicians instead of a search, for the miniatures that explain how ordering works. */
+  sample?: InstallerCandidate[];
 };
 
 /**
@@ -27,6 +29,7 @@ export function InstallerPicker({
   postalCode,
   defaultMode = "automatico",
   defaultInstallerId = "",
+  sample,
 }: InstallerPickerProps) {
   const [mode, setMode] = useState<InstallerMode>(defaultMode);
   const [chosenId, setChosenId] = useState(defaultInstallerId);
@@ -35,7 +38,7 @@ export function InstallerPicker({
   const searchKey = /^\d{5}$/.test(postalCode) ? `${postalCode}:${mode}` : null;
 
   useEffect(() => {
-    if (!searchKey) return;
+    if (!searchKey || sample) return;
     const controller = new AbortController();
     fetch(`/api/instaladores?cp=${postalCode}&orden=${mode}`, { signal: controller.signal })
       .then(async (response) => {
@@ -50,9 +53,13 @@ export function InstallerPicker({
         setResult({ key: searchKey, status: "error" });
       });
     return () => controller.abort();
-  }, [searchKey, postalCode, mode]);
+  }, [searchKey, postalCode, mode, sample]);
 
-  const current = result && result.key === searchKey ? result : null;
+  const current: SearchResult | null = sample
+    ? { key: searchKey ?? "", status: "ok", served: true, candidates: sample }
+    : result && result.key === searchKey
+      ? result
+      : null;
   const candidates = current?.status === "ok" ? current.candidates : [];
   // What the customer picked, or the top of the list until they pick someone else.
   const selected =
@@ -68,26 +75,29 @@ export function InstallerPicker({
       <input type="hidden" name="installerMode" value={mode} />
       <input type="hidden" name="installerId" value={selected?.id ?? ""} />
 
-      <div className="grid gap-2 sm:grid-cols-3">
-        {INSTALLER_MODES.map((option) => {
-          const Icon = INSTALLER_MODE_ICONS[option];
-          return (
-            <label
-              key={option}
-              className="flex cursor-pointer items-center gap-3 rounded-xl bg-field px-4 py-3 text-sm ring-1 ring-field-ring ring-inset has-checked:ring-2 has-checked:ring-mist-deep"
-            >
-              <input
-                type="radio"
-                name="installer-mode-option"
-                checked={mode === option}
-                onChange={() => setMode(option)}
-                className="size-4 accent-mist-deep"
-              />
-              {INSTALLER_MODE_COPY[option].label}
-              <Icon aria-hidden="true" className="ml-auto size-4 shrink-0 text-mist-deep" />
-            </label>
-          );
-        })}
+      {/* Three columns once the form itself is wide enough, also inside a screen miniature. */}
+      <div className="@container">
+        <div className="grid gap-2 @lg:grid-cols-3">
+          {INSTALLER_MODES.map((option) => {
+            const Icon = INSTALLER_MODE_ICONS[option];
+            return (
+              <label
+                key={option}
+                className="flex cursor-pointer items-center gap-3 rounded-xl bg-field px-4 py-3 text-sm ring-1 ring-field-ring ring-inset has-checked:ring-2 has-checked:ring-mist-deep"
+              >
+                <input
+                  type="radio"
+                  name="installer-mode-option"
+                  checked={mode === option}
+                  onChange={() => setMode(option)}
+                  className="size-4 accent-mist-deep"
+                />
+                {INSTALLER_MODE_COPY[option].label}
+                <Icon aria-hidden="true" className="ml-auto size-4 shrink-0 text-mist-deep" />
+              </label>
+            );
+          })}
+        </div>
       </div>
       <p className="text-sm text-ink-soft">{INSTALLER_MODE_COPY[mode].description}</p>
 
