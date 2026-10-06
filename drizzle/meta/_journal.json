@@ -43,6 +43,20 @@
       "when": 1791295201411,
       "tag": "0005_order_schedule",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1791322674235,
+      "tag": "0006_order_contact_channel",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1791324801472,
+      "tag": "0007_installer_rite_and_insurance",
+      "breakpoints": true
     }
   ]
 }

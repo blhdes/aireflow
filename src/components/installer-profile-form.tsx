@@ -6,6 +6,7 @@ import { INSTALLER_KINDS, type InstallerKind } from "@/lib/domain";
 import type { InstallerProfileField, InstallerProfileState } from "@/lib/installer-schema";
 import { buttonStyles } from "@/lib/styles";
 import { controlProps, Field, FieldError, fieldError, FormNotice, FormSection } from "./form-fields";
+import { InstallerCredentialsFields } from "./installer-credentials-fields";
 
 /** Self-employed technicians and companies sign up the same way; this is the only difference. */
 const KIND_OPTIONS: Record<InstallerKind, { label: string; hint: string }> = {
@@ -138,19 +139,7 @@ export function InstallerProfileForm({ mode, defaults = {}, idPrefix = "" }: Ins
         </Field>
       </FormSection>
 
-      <FormSection
-        title="Certificación"
-        hint="Para instalar aire acondicionado es obligatorio el certificado de manipulación de gases fluorados. Lo revisamos antes de publicar tu perfil."
-      >
-        <Field
-          label="Número de certificado"
-          name="fgasCertificate"
-          id={idOf("fgasCertificate")}
-          error={fieldError(state, "fgasCertificate")}
-        >
-          <input {...control("fgasCertificate")} required />
-        </Field>
-      </FormSection>
+      <InstallerCredentialsFields state={state} idPrefix={idPrefix} />
 
       <FormSection title="Sobre ti" hint="Aparece en tu perfil público. Cuenta cómo trabajas y en qué te especializas.">
         <Field label="Presentación" name="bio" id={idOf("bio")} error={fieldError(state, "bio")}>
@@ -170,8 +159,8 @@ export function InstallerProfileForm({ mode, defaults = {}, idPrefix = "" }: Ins
                 className="mt-0.5 size-4 accent-mist-deep"
               />
               <span>
-                Confirmo que los datos son ciertos y acepto que Aireflow verifique mi certificado antes
-                de publicar mi perfil.
+                Confirmo que los datos son ciertos y acepto que Aireflow verifique mi certificado, mi
+                inscripción y mi seguro antes de publicar mi perfil.
               </span>
             </label>
             <FieldError

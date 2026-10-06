@@ -10,7 +10,9 @@ import {
   EXAMPLE_ADDRESS,
   EXAMPLE_CUSTOMER,
   EXAMPLE_ORDER_CODE,
-  EXAMPLE_TECHNICIANS,
+  EXAMPLE_INSTALLED_TECHNICIAN,
+  EXAMPLE_ORDER_TECHNICIAN,
+  EXAMPLE_PICKER_TECHNICIANS,
   getExampleDates,
 } from "@/lib/examples";
 import { customerHeading, type HeadingOrder } from "@/lib/order-heading";
@@ -19,12 +21,15 @@ import { toPanelOffers } from "@/lib/product-display";
 // Miniatures of the screens a customer goes through, built from the real components. Each one
 // shows the top of its screen; the rest runs past the bottom of the tile, as on the real page.
 
-const [EXAMPLE_TECHNICIAN] = EXAMPLE_TECHNICIANS;
-
-const NOT_SCHEDULED = { scheduledDate: null, scheduledWindow: null, installedAt: null } as const;
+const NOT_SCHEDULED = {
+  contactChannel: EXAMPLE_CUSTOMER.contactChannel,
+  scheduledDate: null,
+  scheduledWindow: null,
+  installedAt: null,
+} as const;
 
 /** The real headline for an example order, with "today" taken from the example dates. */
-async function exampleHeading(order: HeadingOrder, firstName = EXAMPLE_CUSTOMER.firstName) {
+async function exampleHeading(order: HeadingOrder, firstName: string = EXAMPLE_CUSTOMER.firstName) {
   const { today } = await getExampleDates();
   return customerHeading(order, firstName, new Date(`${today}T12:00:00Z`));
 }
@@ -58,7 +63,7 @@ export function TechnicianChoicePreview() {
       label="Elección de técnico al hacer el pedido: tres formas de elegirlo y los técnicos de tu zona con sus valoraciones."
     >
       <div className="glass rounded-3xl p-6">
-        <InstallerPicker postalCode={EXAMPLE_ADDRESS.postalCode} defaultMode="valoracion" sample={EXAMPLE_TECHNICIANS} />
+        <InstallerPicker postalCode={EXAMPLE_ADDRESS.postalCode} defaultMode="valoracion" sample={EXAMPLE_PICKER_TECHNICIANS} />
       </div>
     </ScreenPreview>
   );
@@ -99,7 +104,7 @@ export async function ScheduledOrderPreview() {
         <OrderStatusHeader as="p" code={EXAMPLE_ORDER_CODE} status="instalacion_programada" {...heading} />
         {/* The cards in the order page's own order, so the screen runs on like the real one. */}
         <div className="flex flex-col gap-6">
-          <OrderTechnicianCard technician={EXAMPLE_TECHNICIAN} />
+          <OrderTechnicianCard technician={EXAMPLE_ORDER_TECHNICIAN} />
           <OrderSupportCard installed={false} />
         </div>
       </div>
@@ -108,8 +113,8 @@ export async function ScheduledOrderPreview() {
 }
 
 /** The order page once installed: the full bar, and the review form starting below it. */
-export async function InstalledOrderPreview() {
-  const heading = await exampleHeading({ status: "en_seguimiento", ...NOT_SCHEDULED });
+export async function InstalledStatusPreview() {
+  const heading = await exampleHeading({ ...NOT_SCHEDULED, status: "en_seguimiento" });
 
   return (
     <ScreenPreview
@@ -117,21 +122,7 @@ export async function InstalledOrderPreview() {
     >
       <div className="flex flex-col gap-10">
         <OrderStatusHeader as="p" code={EXAMPLE_ORDER_CODE} status="en_seguimiento" {...heading} />
-        <OrderReviewCard orderId="ejemplo" installerName={EXAMPLE_TECHNICIAN.businessName} review={null} />
-      </div>
-    </ScreenPreview>
-  );
-}
-
-/** After the installation: the technician who follows the equipment and where to ask for help. */
-export function FollowUpPreview() {
-  return (
-    <ScreenPreview
-      label="Página de un equipo ya instalado: el técnico que lo sigue y la asistencia para averías, dudas, revisiones y reparaciones."
-    >
-      <div className="flex flex-col gap-6">
-        <OrderTechnicianCard technician={EXAMPLE_TECHNICIAN} />
-        <OrderSupportCard installed />
+        <OrderReviewCard orderId="ejemplo" installerName={EXAMPLE_INSTALLED_TECHNICIAN.businessName} review={null} />
       </div>
     </ScreenPreview>
   );

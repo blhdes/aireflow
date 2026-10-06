@@ -8,6 +8,7 @@ import { OrderStatusHeader } from "@/components/order-status-header";
 import { OrderSupportCard } from "@/components/order-support-card";
 import { OrderTechnicianCard } from "@/components/order-technician-card";
 import { requireSession } from "@/lib/auth";
+import { CONTACT_PREFERENCES } from "@/lib/domain";
 import { ORDER_CODE_PATTERN } from "@/lib/order-code";
 import { customerHeading } from "@/lib/order-heading";
 import { mediaUrl } from "@/lib/installers";
@@ -45,7 +46,10 @@ async function OrderDetails({ params }: Pick<PageProps<"/pedido/[code]">, "param
   const installed = order.status === "instalado" || order.status === "en_seguimiento";
   const heading = isCustomer
     ? customerHeading(order, order.customerName.split(" ")[0], new Date())
-    : { title: `Pedido de ${order.customerName}`, text: `Teléfono del cliente: ${order.phone}` };
+    : {
+        title: `Pedido de ${order.customerName}`,
+        text: `Teléfono del cliente: ${order.phone}. ${CONTACT_PREFERENCES[order.contactChannel]}`,
+      };
   const technician = order.installer
     ? { ...order.installer, avatarUrl: order.installer.avatarKey ? mediaUrl(order.installer.avatarKey) : null }
     : null;

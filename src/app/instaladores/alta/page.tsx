@@ -4,6 +4,7 @@ import {
   CalendarCheck,
   FileBadge,
   FileText,
+  Landmark,
   MapPin,
   Radius,
   Scale,
@@ -11,7 +12,6 @@ import {
   Star,
   UserPlus,
   UserRound,
-  type LucideIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -27,7 +27,6 @@ import {
 import { StepColumns, type HowItWorksStep } from "@/components/how-it-works/step-layouts";
 import { IconList, type IconListItem } from "@/components/icon-list";
 import { InstallerProfileForm } from "@/components/installer-profile-form";
-import { Tweak } from "@/components/tweak";
 import { getSession } from "@/lib/auth";
 import { getInstallerForUser } from "@/lib/installers";
 import { servedProvincesText } from "@/lib/service-area";
@@ -66,7 +65,7 @@ const BENEFITS = [
  * From sign-up to the first job, the way it actually works today, each with its screen.
  * The icons are for the "antes" version of the tweak (see lib/tweaks.ts).
  */
-const SIGNUP_STEPS: (HowItWorksStep & { icon: LucideIcon })[] = [
+const SIGNUP_STEPS: HowItWorksStep[] = [
   {
     icon: UserPlus,
     title: "Creas tu cuenta",
@@ -76,19 +75,19 @@ const SIGNUP_STEPS: (HowItWorksStep & { icon: LucideIcon })[] = [
   {
     icon: FileText,
     title: "Envías tu solicitud",
-    text: "Si trabajas por tu cuenta o con una empresa, la zona donde trabajas y tu número de certificado.",
+    text: "Si trabajas por tu cuenta o con una empresa, la zona donde trabajas, tu certificado, tu inscripción como empresa instaladora y tu seguro.",
     preview: <ApplicationPreview />,
   },
   {
     icon: BadgeCheck,
-    title: "Verificamos tu certificado",
-    text: "Lo comprobamos antes de publicar tu perfil. Mientras, ya puedes subir fotos de tus trabajos.",
+    title: "Verificamos tus datos",
+    text: "Comprobamos el certificado, la inscripción y el seguro antes de publicar tu perfil. Mientras, ya puedes subir fotos de tus trabajos.",
     preview: <PendingPanelPreview />,
   },
   {
     icon: CalendarCheck,
     title: "Recibes instalaciones",
-    text: "Tu perfil se hace público y te llegan pedidos de tu zona. El día que acordéis por teléfono lo confirmas desde tu panel.",
+    text: "Tu perfil se hace público y te llegan pedidos de tu zona. El día que acordéis, por WhatsApp o por teléfono, lo confirmas desde tu panel.",
     preview: <JobPreview />,
   },
 ];
@@ -96,7 +95,8 @@ const SIGNUP_STEPS: (HowItWorksStep & { icon: LucideIcon })[] = [
 const REQUIREMENTS: IconListItem[] = [
   { icon: FileBadge, text: "Certificado de manipulación de gases fluorados" },
   { icon: BriefcaseBusiness, text: "Alta como autónomo o empresa" },
-  { icon: ShieldCheck, text: "Seguro de responsabilidad civil" },
+  { icon: Landmark, text: "Inscripción como empresa instaladora habilitada (RITE)" },
+  { icon: ShieldCheck, text: "Seguro de responsabilidad civil en vigor" },
   { icon: MapPin, text: `Trabajar en ${servedProvincesText}` },
 ];
 
@@ -110,15 +110,9 @@ export default function InstallerSignupPage() {
           Para quien trabaja por su cuenta y para empresas instaladoras. Aireflow vende el equipo y tú
           lo instalas. Después, el cliente sigue contando contigo para revisiones y averías.
         </p>
-        <Tweak
-          id="alta"
-          before={null}
-          after={
-            <Link href="#solicitud" className={`${buttonStyles.primary} mt-3 self-start`}>
-              Darme de alta
-            </Link>
-          }
-        />
+        <Link href="#solicitud" className={`${buttonStyles.primary} mt-3 self-start`}>
+          Darme de alta
+        </Link>
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -127,28 +121,13 @@ export default function InstallerSignupPage() {
         ))}
       </div>
 
-      <Tweak
-        id="alta"
-        before={
-          <section className="flex flex-col gap-6">
-            <h2 className="text-xl font-semibold tracking-tight">Cómo funciona el alta</h2>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {SIGNUP_STEPS.map((step) => (
-                <FeatureCard key={step.title} icon={step.icon} title={step.title} text={step.text} />
-              ))}
-            </div>
-          </section>
-        }
-        after={
-          <section className="flex flex-col gap-8">
-            <div className="flex flex-col gap-2">
-              <h2 className="text-xl font-semibold tracking-tight">Cómo funciona el alta</h2>
-              <p className="text-sm text-ink-soft">Las mismas pantallas que verás tú, con datos de ejemplo.</p>
-            </div>
-            <StepColumns steps={SIGNUP_STEPS} columns={2} />
-          </section>
-        }
-      />
+      <section className="flex flex-col gap-8">
+        <div className="flex flex-col gap-2">
+          <h2 className="text-xl font-semibold tracking-tight">Cómo funciona el alta</h2>
+          <p className="text-sm text-ink-soft">Las mismas pantallas que verás tú, con datos de ejemplo.</p>
+        </div>
+        <StepColumns steps={SIGNUP_STEPS} columns={2} />
+      </section>
 
       <section className="flex flex-col gap-4">
         <h2 className="text-xl font-semibold tracking-tight">Qué necesitas</h2>

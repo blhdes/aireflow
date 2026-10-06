@@ -46,6 +46,21 @@ export const INSTALL_WINDOW_PHRASES: Record<InstallWindow, string> = {
   tarde: "por la tarde, de 15:00 a 20:00",
 };
 
+/** How the customer wants to be contacted to agree the installation day. */
+export const CONTACT_CHANNELS = ["whatsapp", "llamada"] as const;
+export type ContactChannel = (typeof CONTACT_CHANNELS)[number];
+
+export const CONTACT_CHANNEL_LABELS: Record<ContactChannel, string> = {
+  whatsapp: "Por WhatsApp",
+  llamada: "Por teléfono",
+};
+
+/** For the technician, next to the customer's phone. */
+export const CONTACT_PREFERENCES: Record<ContactChannel, string> = {
+  whatsapp: "Prefiere que le escribas por WhatsApp.",
+  llamada: "Prefiere que le llames.",
+};
+
 /** Installers work on their own (autónomos) or as a company. Both are promoted the same way. */
 export const INSTALLER_KINDS = ["autonomo", "empresa"] as const;
 export type InstallerKind = (typeof INSTALLER_KINDS)[number];

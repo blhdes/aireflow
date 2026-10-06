@@ -3,7 +3,13 @@
 import { useActionState, useState } from "react";
 import { placeOrder } from "@/app/actions/checkout";
 import type { CheckoutState } from "@/lib/checkout-schema";
-import { INSTALL_WINDOW_LABELS, INSTALL_WINDOWS, INSTALLER_MODES } from "@/lib/domain";
+import {
+  CONTACT_CHANNEL_LABELS,
+  CONTACT_CHANNELS,
+  INSTALL_WINDOW_LABELS,
+  INSTALL_WINDOWS,
+  INSTALLER_MODES,
+} from "@/lib/domain";
 import { buttonStyles } from "@/lib/styles";
 import { controlProps, Field, FieldError, fieldError, FormNotice, FormSection } from "./form-fields";
 import { InstallerPicker } from "./installer-picker";
@@ -22,7 +28,7 @@ export function CheckoutForm({ minDate, maxDate, servedProvinces, defaults }: Ch
   const [state, formAction, pending] = useActionState(placeOrder, initialState);
   // The technician list depends on the postal code, so we follow what's typed.
   const [postalCode, setPostalCode] = useState(state.values?.postalCode ?? "");
-  const value = (field: "installWindow" | "acceptTerms" | "installerMode" | "installerId") =>
+  const value = (field: "installWindow" | "contactChannel" | "acceptTerms" | "installerMode" | "installerId") =>
     state.values?.[field] ?? "";
   const savedMode = INSTALLER_MODES.find((mode) => mode === value("installerMode")) ?? "automatico";
 
@@ -76,7 +82,7 @@ export function CheckoutForm({ minDate, maxDate, servedProvinces, defaults }: Ch
         defaultInstallerId={value("installerId")}
       />
 
-      <FormSection title="Cuándo te va bien" hint="Te llamamos para confirmar la fecha exacta.">
+      <FormSection title="Cuándo te va bien" hint="Te contactamos para confirmar la fecha exacta.">
         <Field label="Fecha preferida" name="preferredDate" error={fieldError(state, "preferredDate")}>
           <input {...controlProps(state, "preferredDate")} type="date" min={minDate} max={maxDate} required />
         </Field>
@@ -101,6 +107,28 @@ export function CheckoutForm({ minDate, maxDate, servedProvinces, defaults }: Ch
             ))}
           </div>
           <FieldError id="installWindow-error" message={fieldError(state, "installWindow")} />
+        </fieldset>
+        <fieldset aria-describedby={fieldError(state, "contactChannel") ? "contactChannel-error" : undefined}>
+          <legend className="mb-2 text-sm font-medium">Cómo cerramos la fecha</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {CONTACT_CHANNELS.map((channel, index) => (
+              <label
+                key={channel}
+                className="flex cursor-pointer items-center gap-3 rounded-xl bg-field px-4 py-3 text-sm ring-1 ring-field-ring ring-inset has-checked:ring-2 has-checked:ring-mist-deep"
+              >
+                <input
+                  type="radio"
+                  name="contactChannel"
+                  value={channel}
+                  required
+                  defaultChecked={value("contactChannel") ? value("contactChannel") === channel : index === 0}
+                  className="size-4 accent-mist-deep"
+                />
+                {CONTACT_CHANNEL_LABELS[channel]}
+              </label>
+            ))}
+          </div>
+          <FieldError id="contactChannel-error" message={fieldError(state, "contactChannel")} />
         </fieldset>
       </FormSection>
 
@@ -136,7 +164,7 @@ export function CheckoutForm({ minDate, maxDate, servedProvinces, defaults }: Ch
           {pending ? "Enviando pedido…" : "Confirmar pedido"}
         </button>
         <p className="text-xs text-ink-faint">
-          No cobramos nada ahora. Te llamamos para confirmar la fecha y después te enviamos el pago.
+          No cobramos nada ahora. Pagas cuando hayamos cerrado la fecha, con tarjeta, Apple Pay, Google Pay, PayPal, Bizum o a plazos.
         </p>
       </div>
     </form>

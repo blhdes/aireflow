@@ -2,6 +2,7 @@ import { relations } from "drizzle-orm";
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 // Relative import on purpose: drizzle-kit and the setup script don't resolve "@/".
 import {
+  CONTACT_CHANNELS,
   INSTALL_WINDOWS,
   INSTALLER_KINDS,
   INSTALLER_MODES,
@@ -100,6 +101,8 @@ export const orders = sqliteTable("orders", {
   city: text("city").notNull(),
   preferredDate: text("preferred_date").notNull(),
   installWindow: text("install_window", { enum: INSTALL_WINDOWS }).notNull(),
+  /** How to agree the day with the customer. Older orders were all agreed by phone. */
+  contactChannel: text("contact_channel", { enum: CONTACT_CHANNELS }).notNull().default("llamada"),
   /** Day (YYYY-MM-DD) and time window agreed with the customer. Null until the technician confirms them. */
   scheduledDate: text("scheduled_date"),
   scheduledWindow: text("scheduled_window", { enum: INSTALL_WINDOWS }),
@@ -164,6 +167,15 @@ export const installers = sqliteTable(
     yearsExperience: integer("years_experience").notNull(),
     /** Fluorinated gas handling certificate number, required by law to install AC in Spain. */
     fgasCertificate: text("fgas_certificate").notNull(),
+    /**
+     * Registration as an authorised installation company (empresa instaladora habilitada, RITE)
+     * with the regional government, and the civil liability insurance: insurer, policy number
+     * and expiry day (YYYY-MM-DD). Null only on profiles created before they were asked.
+     */
+    riteNumber: text("rite_number"),
+    insurer: text("insurer"),
+    insurancePolicy: text("insurance_policy"),
+    insuranceExpiry: text("insurance_expiry"),
     bio: text("bio").notNull(),
     status: text("status", { enum: INSTALLER_STATUSES }).notNull().default("pendiente"),
     /** Development sample data. Never shown as real. */

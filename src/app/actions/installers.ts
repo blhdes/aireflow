@@ -55,22 +55,14 @@ export async function createInstallerProfile(
     return { values, errors: { basePostalCode: ["No encontramos este código postal."] } };
   }
 
-  const { kind, businessName, phone, basePostalCode, baseCity, serviceRadiusKm, yearsExperience, fgasCertificate, bio } =
-    parsed.data;
+  // Every profile field; acceptTerms isn't stored.
+  const profile = installerProfileSchema.parse(parsed.data);
   await db.batch([
     db.insert(installers).values({
-      kind,
-      businessName,
-      phone,
-      basePostalCode,
-      baseCity,
-      serviceRadiusKm,
-      yearsExperience,
-      fgasCertificate,
-      bio,
+      ...profile,
       id: crypto.randomUUID(),
       userId: session.user.id,
-      slug: installerSlug(businessName),
+      slug: installerSlug(profile.businessName),
       status: "pendiente",
       createdAt: new Date(),
     }),

@@ -1,8 +1,13 @@
-import { INSTALL_WINDOW_PHRASES, type InstallWindow, type OrderStatus } from "./domain";
+import { INSTALL_WINDOW_PHRASES, type ContactChannel, type InstallWindow, type OrderStatus } from "./domain";
 import { capitalize, formatDate, formatWeekdayDate } from "./format";
 import { daysFromToday } from "./install-dates";
 
 const INSTALLED_TEXT = "Esta página es el historial de tu equipo de por vida.";
+
+const CONTACT_TEXT: Record<ContactChannel, string> = {
+  whatsapp: "Te escribiremos por WhatsApp para confirmar la fecha de instalación.",
+  llamada: "Te llamaremos para confirmar la fecha de instalación.",
+};
 
 const RELATIVE_DAYS: Partial<Record<number, string>> = { 0: "hoy", 1: "mañana" };
 
@@ -11,6 +16,7 @@ export type OrderHeading = { title: string; text: string };
 /** The order fields the headline depends on. */
 export type HeadingOrder = {
   status: OrderStatus;
+  contactChannel: ContactChannel;
   scheduledDate: string | null;
   scheduledWindow: InstallWindow | null;
   installedAt: Date | null;
@@ -22,7 +28,7 @@ export function customerHeading(order: HeadingOrder, firstName: string, now: Dat
     case "recibido":
       return {
         title: `Gracias, ${firstName}. Hemos recibido tu pedido.`,
-        text: "Te llamaremos para confirmar la fecha de instalación.",
+        text: CONTACT_TEXT[order.contactChannel],
       };
     case "instalacion_programada":
       return scheduledHeading(order, firstName, now);

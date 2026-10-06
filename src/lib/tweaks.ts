@@ -7,32 +7,17 @@ import { z } from "zod";
 
 export const TWEAKS_ENABLED = process.env.NODE_ENV === "development";
 
-export const TWEAK_IDS = ["portada", "pagina", "checkout", "alta"] as const;
+export const TWEAK_IDS = ["checkout"] as const;
 export type TweakId = (typeof TWEAK_IDS)[number];
 
 export const TWEAK_VERSIONS = ["antes", "ahora"] as const;
 export type TweakVersion = (typeof TWEAK_VERSIONS)[number];
 
 export const TWEAK_COPY: Record<TweakId, { label: string } & Record<TweakVersion, string>> = {
-  portada: {
-    label: "Portada · Cómo funciona",
-    antes: "Tarjetas con iconos.",
-    ahora: "Maquetas de las pantallas, con los iconos junto a cada título.",
-  },
-  pagina: {
-    label: "Página «Cómo funciona»",
-    antes: "No existía: el botón de la portada baja a su sección.",
-    ahora: "Página propia, enlazada en la cabecera y el pie.",
-  },
   checkout: {
     label: "Checkout · Qué pasa después",
     antes: "Solo la lista.",
     ahora: "Con «Así verás tu pedido».",
-  },
-  alta: {
-    label: "Alta de instaladores",
-    antes: "Tarjetas con iconos.",
-    ahora: "Maquetas de las pantallas y botón «Darme de alta».",
   },
 };
 

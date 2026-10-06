@@ -101,6 +101,7 @@ export async function placeOrder(
         city: order.city,
         preferredDate: order.preferredDate,
         installWindow: order.installWindow,
+        contactChannel: order.contactChannel,
         notes: order.notes,
         equipmentCents,
         installCents,

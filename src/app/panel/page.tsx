@@ -94,6 +94,10 @@ async function PanelContent() {
             serviceRadiusKm: String(installer.serviceRadiusKm),
             yearsExperience: String(installer.yearsExperience),
             fgasCertificate: installer.fgasCertificate,
+            riteNumber: installer.riteNumber ?? "",
+            insurer: installer.insurer ?? "",
+            insurancePolicy: installer.insurancePolicy ?? "",
+            insuranceExpiry: installer.insuranceExpiry ?? "",
             bio: installer.bio,
           }}
         />

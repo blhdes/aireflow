@@ -1,4 +1,4 @@
-import { CalendarDays, MapPin, Phone, StickyNote, UserRound } from "lucide-react";
+import { CalendarDays, MapPin, MessageCircle, Phone, StickyNote, UserRound } from "lucide-react";
 import Link from "next/link";
 import { advanceJob } from "@/app/actions/jobs";
 import { INSTALL_WINDOW_LABELS, INSTALL_WINDOWS, ORDER_STATUS_LABELS } from "@/lib/domain";
@@ -21,6 +21,7 @@ export type JobSummary = Pick<
   | "postalCode"
   | "city"
   | "phone"
+  | "contactChannel"
   | "preferredDate"
   | "installWindow"
   | "scheduledDate"
@@ -29,6 +30,13 @@ export type JobSummary = Pick<
 > & { items: Pick<Order["items"][number], "quantity" | "productName">[] };
 
 const detailIcon = "mt-0.5 size-4 shrink-0 text-mist-deep";
+const detailLink = "underline-offset-4 hover:text-ink hover:underline";
+
+/** wa.me wants the number with its country code and digits only. Phones are saved as 600… or +34600…. */
+function whatsappUrl(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  return `https://wa.me/${digits.startsWith("34") && digits.length === 11 ? digits : `34${digits}`}`;
+}
 
 type JobsListProps = {
   jobs: JobSummary[];
@@ -65,12 +73,28 @@ export function JobsList({ jobs, dateBounds }: JobsListProps) {
                 <MapPin aria-hidden="true" className={detailIcon} />
                 {job.address}, {job.postalCode} {job.city}
               </li>
-              <li className="flex gap-2.5">
-                <Phone aria-hidden="true" className={detailIcon} />
-                <a href={`tel:${job.phone}`} className="underline-offset-4 hover:text-ink hover:underline">
-                  {job.phone}
-                </a>
-              </li>
+              {/* The customer chose how to agree the day: that way goes first. */}
+              {job.contactChannel === "whatsapp" ? (
+                <li className="flex gap-2.5">
+                  <MessageCircle aria-hidden="true" className={detailIcon} />
+                  <span>
+                    Prefiere WhatsApp:{" "}
+                    <a href={whatsappUrl(job.phone)} target="_blank" rel="noreferrer" className={detailLink}>
+                      escribir a {job.phone}
+                    </a>
+                  </span>
+                </li>
+              ) : (
+                <li className="flex gap-2.5">
+                  <Phone aria-hidden="true" className={detailIcon} />
+                  <span>
+                    Prefiere llamada:{" "}
+                    <a href={`tel:${job.phone}`} className={detailLink}>
+                      {job.phone}
+                    </a>
+                  </span>
+                </li>
+              )}
               <li className="flex gap-2.5">
                 <CalendarDays aria-hidden="true" className={detailIcon} />
                 {formatVisit(job)}

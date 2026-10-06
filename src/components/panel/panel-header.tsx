@@ -47,9 +47,9 @@ export function InstallerPanelHeader({ installer, as: Title = "h1" }: InstallerP
       </p>
       {installer.status === "pendiente" && (
         <p className="max-w-2xl rounded-2xl bg-mist-wash px-4 py-3 text-sm">
-          Estamos revisando tu certificado de gases fluorados. Cuando lo verifiquemos, tu perfil será
-          público y empezarás a recibir instalaciones en tu zona. Mientras tanto, ve subiendo fotos de
-          tus trabajos.
+          Estamos revisando tu certificado de gases fluorados, tu inscripción como empresa instaladora
+          y tu seguro. Cuando lo verifiquemos, tu perfil será público y empezarás a recibir instalaciones
+          en tu zona. Mientras tanto, ve subiendo fotos de tus trabajos.
         </p>
       )}
     </header>

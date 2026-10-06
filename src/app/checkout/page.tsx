@@ -1,4 +1,4 @@
-import { ClipboardCheck, CreditCard, Phone } from "lucide-react";
+import { ClipboardCheck, CreditCard, MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -19,8 +19,8 @@ export const metadata: Metadata = { title: "Datos de instalación" };
 /** What happens after "Confirmar pedido": nothing is charged until the date is set. */
 const NEXT_STEPS: IconListItem[] = [
   { icon: ClipboardCheck, text: "Confirmas el pedido. Todavía no pagas nada." },
-  { icon: Phone, text: "Te llamamos para cerrar la fecha de la instalación." },
-  { icon: CreditCard, text: "Con la fecha confirmada, te enviamos el enlace de pago." },
+  { icon: MessageCircle, text: "Te escribimos por WhatsApp o te llamamos, como prefieras, para cerrar la fecha." },
+  { icon: CreditCard, text: "Con la fecha cerrada, pagas desde tu pedido: tarjeta, Apple Pay, Google Pay, PayPal, Bizum o a plazos." },
 ];
 
 export default function CheckoutPage() {

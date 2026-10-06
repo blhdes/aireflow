@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { INSTALL_WINDOWS, INSTALLER_MODES } from "./domain";
+import { CONTACT_CHANNELS, INSTALL_WINDOWS, INSTALLER_MODES } from "./domain";
 import type { FormState } from "./form-state";
 import { isBookableDate } from "./install-dates";
 import { isServedPostalCode, servedProvincesText, SPANISH_POSTAL_CODE } from "./service-area";
@@ -14,6 +14,7 @@ export const CHECKOUT_FIELDS = [
   "city",
   "preferredDate",
   "installWindow",
+  "contactChannel",
   "notes",
   "installerMode",
   "installerId",
@@ -46,6 +47,7 @@ export const checkoutSchema = z.object({
     .date("Elige una fecha.")
     .refine((date) => isBookableDate(date), "Elige una fecha entre pasado mañana y los próximos tres meses."),
   installWindow: z.enum(INSTALL_WINDOWS, "Elige mañana o tarde."),
+  contactChannel: z.enum(CONTACT_CHANNELS, "Elige WhatsApp o teléfono."),
   notes: z
     .string()
     .trim()

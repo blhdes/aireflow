@@ -2,7 +2,7 @@ import { CalendarClock, CircleAlert, MessageCircleQuestionMark, Wrench, type Luc
 import { eyebrow } from "@/lib/styles";
 
 /** What the lifelong follow-up will cover, once the equipment is installed. */
-const SUPPORT_TOPICS: { icon: LucideIcon; label: string }[] = [
+export const SUPPORT_TOPICS: { icon: LucideIcon; label: string }[] = [
   { icon: CircleAlert, label: "Averías" },
   { icon: MessageCircleQuestionMark, label: "Dudas" },
   { icon: CalendarClock, label: "Revisiones" },

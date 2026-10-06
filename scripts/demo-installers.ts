@@ -74,6 +74,11 @@ async function main() {
       serviceRadiusKm: demo.radiusKm,
       yearsExperience: demo.years,
       fgasCertificate: `DEMO-FG-${number}`,
+      riteNumber: `DEMO-RITE-${number}`,
+      insurer: "Aseguradora de demostración",
+      insurancePolicy: `DEMO-RC-${number}`,
+      // A year from today, so a demo profile never shows an expired policy.
+      insuranceExpiry: new Date(now + 365 * DAY_MS).toISOString().slice(0, 10),
       bio: demo.bio,
       status: "verificado" as const,
       isDemo: true,

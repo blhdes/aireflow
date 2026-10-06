@@ -7,15 +7,13 @@ import {
   EXAMPLE_ADDRESS,
   EXAMPLE_CUSTOMER,
   EXAMPLE_ORDER_CODE,
-  EXAMPLE_TECHNICIANS,
+  EXAMPLE_NEW_INSTALLER,
   getExampleDates,
 } from "@/lib/examples";
 import type { DateBounds } from "@/lib/install-dates";
 
 // Miniatures of the screens a technician goes through when joining, built from the real
 // components. Each one shows the top of its screen; the rest runs past the bottom of the tile.
-
-const [EXAMPLE_TECHNICIAN] = EXAMPLE_TECHNICIANS;
 
 /** The "Trabajos asignados" section of the panel. */
 function JobsSection({ jobs, dateBounds }: { jobs: JobSummary[]; dateBounds: DateBounds }) {
@@ -52,7 +50,7 @@ export async function PendingPanelPreview() {
   return (
     <ScreenPreview label="Tu panel mientras revisamos tu certificado: «Pendiente de verificación».">
       <div className="flex flex-col gap-10">
-        <InstallerPanelHeader as="p" installer={{ ...EXAMPLE_TECHNICIAN, status: "pendiente" }} />
+        <InstallerPanelHeader as="p" installer={{ ...EXAMPLE_NEW_INSTALLER, status: "pendiente" }} />
         <JobsSection jobs={[]} dateBounds={{ min: today, max: today }} />
       </div>
     </ScreenPreview>
@@ -69,6 +67,7 @@ export async function JobPreview() {
     customerName: EXAMPLE_CUSTOMER.fullName,
     ...EXAMPLE_ADDRESS,
     phone: EXAMPLE_CUSTOMER.phone,
+    contactChannel: EXAMPLE_CUSTOMER.contactChannel,
     preferredDate: nextWeek,
     installWindow: "tarde",
     scheduledDate: null,
@@ -79,7 +78,7 @@ export async function JobPreview() {
 
   return (
     <ScreenPreview
-      label="Un trabajo en tu panel: el equipo, los datos del cliente y la fecha que acordáis por teléfono, lista para confirmar."
+      label="Un trabajo en tu panel: el equipo, los datos del cliente y cómo prefiere que le contactes y la fecha, lista para confirmar."
     >
       <JobsSection jobs={[job]} dateBounds={{ min: today, max: nextWeek }} />
     </ScreenPreview>

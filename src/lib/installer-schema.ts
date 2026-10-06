@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { INSTALLER_KINDS } from "./domain";
 import type { FormState } from "./form-state";
+import { todayInSpain } from "./install-dates";
 import { SPANISH_POSTAL_CODE } from "./service-area";
 import { spanishPhone } from "./validators";
 
@@ -13,6 +14,10 @@ export const INSTALLER_PROFILE_FIELDS = [
   "serviceRadiusKm",
   "yearsExperience",
   "fgasCertificate",
+  "riteNumber",
+  "insurer",
+  "insurancePolicy",
+  "insuranceExpiry",
   "bio",
   "acceptTerms",
 ] as const;
@@ -45,6 +50,17 @@ export const installerProfileSchema = z.object({
     .trim()
     .min(4, "Escribe el número de tu certificado.")
     .max(40, "Máximo 40 caracteres."),
+  riteNumber: z
+    .string()
+    .trim()
+    .min(3, "Escribe tu número de empresa instaladora habilitada.")
+    .max(40, "Máximo 40 caracteres."),
+  insurer: z.string().trim().min(2, "Escribe el nombre de la aseguradora.").max(80, "Máximo 80 caracteres."),
+  insurancePolicy: z.string().trim().min(3, "Escribe el número de póliza.").max(40, "Máximo 40 caracteres."),
+  // Checked against today on every save, so an expired policy can't be saved again unchanged.
+  insuranceExpiry: z.iso
+    .date("Escribe la fecha de vencimiento del seguro.")
+    .refine((date) => date > todayInSpain(), "El seguro tiene que estar en vigor."),
   bio: z
     .string()
     .trim()
