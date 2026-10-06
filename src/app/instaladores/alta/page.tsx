@@ -62,8 +62,8 @@ const BENEFITS = [
 ];
 
 /**
- * From sign-up to the first job, the way it actually works today, each with its screen.
- * The icons are for the "antes" version of the tweak (see lib/tweaks.ts).
+ * From sign-up to the first job, the way it actually works today, each with its screen and
+ * an icon beside its title.
  */
 const SIGNUP_STEPS: HowItWorksStep[] = [
   {

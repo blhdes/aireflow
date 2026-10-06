@@ -7,7 +7,7 @@ import { EmptyCart } from "@/components/empty-cart";
 import { ReceivedOrderPreview } from "@/components/how-it-works/customer-previews";
 import { IconList, type IconListItem } from "@/components/icon-list";
 import { OrderSummary } from "@/components/order-summary";
-import { Tweak } from "@/components/tweak";
+import { PaymentMarks } from "@/components/payment-marks";
 import { getSession } from "@/lib/auth";
 import { getCartSummary } from "@/lib/cart";
 import { installDateBounds } from "@/lib/install-dates";
@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Datos de instalación" };
 const NEXT_STEPS: IconListItem[] = [
   { icon: ClipboardCheck, text: "Confirmas el pedido. Todavía no pagas nada." },
   { icon: MessageCircle, text: "Te escribimos por WhatsApp o te llamamos, como prefieras, para cerrar la fecha." },
-  { icon: CreditCard, text: "Con la fecha cerrada, pagas desde tu pedido: tarjeta, Apple Pay, Google Pay, PayPal, Bizum o a plazos." },
+  { icon: CreditCard, text: "Con la fecha cerrada, pagas desde tu pedido.", extra: <PaymentMarks size="sm" /> },
 ];
 
 export default function CheckoutPage() {
@@ -61,16 +61,10 @@ async function CheckoutContents() {
         </div>
         {/* With their own name: the page they'll land on after "Confirmar pedido". */}
         {session && (
-          <Tweak
-            id="checkout"
-            before={null}
-            after={
-              <div className="flex flex-col gap-3">
-                <h3 className={eyebrow}>Así verás tu pedido</h3>
-                <ReceivedOrderPreview firstName={session.user.name.split(" ")[0]} />
-              </div>
-            }
-          />
+          <div className="flex flex-col gap-3">
+            <h3 className={eyebrow}>Así verás tu pedido</h3>
+            <ReceivedOrderPreview firstName={session.user.name.split(" ")[0]} />
+          </div>
         )}
       </OrderSummary>
     </div>

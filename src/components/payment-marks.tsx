@@ -23,12 +23,24 @@ const MARK_ROWS: Mark[][] = [
   ],
 ];
 
-/** How the customer can pay, as the payment step will offer it. */
-export function PaymentMarks() {
+/**
+ * How the customer can pay, as the payment step will offer it. "sm" is for a narrow column
+ * (checkout): the same layout drawn smaller with CSS zoom, aligned to the left.
+ */
+export function PaymentMarks({ size = "md" }: { size?: "md" | "sm" }) {
+  const small = size === "sm";
   return (
-    <div role="list" aria-label="Formas de pago" className="flex flex-col items-center gap-7">
+    <div
+      role="list"
+      aria-label="Formas de pago"
+      style={small ? { zoom: 0.7 } : undefined}
+      className={`flex flex-col gap-7 ${small ? "items-start" : "items-center"}`}
+    >
       {MARK_ROWS.map((row) => (
-        <div key={row[0].alt} className="flex flex-wrap items-center justify-center gap-x-7 gap-y-6">
+        <div
+          key={row[0].alt}
+          className={`flex flex-wrap items-center gap-x-7 gap-y-6 ${small ? "justify-start" : "justify-center"}`}
+        >
           {row.map((mark) => (
             <span key={mark.alt} role="listitem" className="flex">
               <Image
