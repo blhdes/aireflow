@@ -1,17 +1,21 @@
 // Loads sample installers, reviews and job photos so the directory, the profiles and the
-// checkout choice can be tried locally. The data is fictional (scripts/demo-data.ts) and
-// flagged isDemo, so the website labels it as demo data.
-// Refuses to run against anything that isn't the local SQLite file.
+// checkout choice can be tried. The data is fictional (scripts/demo-data.ts) and flagged
+// isDemo, so the website labels it as demo data.
+// Local SQLite by default. The online test site only with an explicit opt-in, its photos in
+// Netlify Blobs (see src/lib/media-store.ts):
+//   DATABASE_URL=libsql://… DATABASE_AUTH_TOKEN=… MEDIA_STORE=netlify-blobs \
+//   NETLIFY_SITE_ID=… NETLIFY_AUTH_TOKEN=… npm run db:demo -- --test-site
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { createClient } from "@libsql/client";
 import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/libsql";
 import sharp from "sharp";
 import { DEFAULT_DATABASE_URL } from "../src/db/config";
 import * as schema from "../src/db/schema";
+import { deleteMediaFolder, saveMedia, usesNetlifyBlobs } from "../src/lib/media-store";
 import { slugify } from "../src/lib/slug";
 import { DEMO_INSTALLERS } from "./demo-data";
 
@@ -34,12 +38,16 @@ async function main() {
   if (existsSync(".env.local")) process.loadEnvFile(".env.local");
   const url = process.env.DATABASE_URL || DEFAULT_DATABASE_URL;
   if (!url.startsWith("file:")) {
-    throw new Error(`Demo data is only for the local database, not ${url}`);
+    // Never by accident: the real site must not get demo profiles.
+    if (!process.argv.includes("--test-site")) {
+      throw new Error(`Demo data goes to ${url} only for the online test site: add --test-site`);
+    }
+    if (!usesNetlifyBlobs()) {
+      throw new Error("Online, the demo photos must go to Netlify Blobs: set MEDIA_STORE=netlify-blobs");
+    }
   }
 
-  // Same folder the app serves /media from (src/lib/media.ts).
-  const mediaRoot = resolve(process.env.MEDIA_DIR || "data/media");
-  const db = drizzle(createClient({ url }), { schema });
+  const db = drizzle(createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN || undefined }), { schema });
   const now = Date.now();
   let reviewCount = 0;
   let photoCount = 0;
@@ -53,13 +61,11 @@ async function main() {
     await db.insert(schema.user).values(demoUser).onConflictDoUpdate({ target: schema.user.id, set: demoUser });
 
     // Start clean, so running the script again never leaves old files behind.
-    const mediaFolder = join(mediaRoot, "installers", installerId);
-    await rm(mediaFolder, { recursive: true, force: true });
-    await mkdir(mediaFolder, { recursive: true });
+    await deleteMediaFolder(`installers/${installerId}`);
 
     const avatarData = await readFile(join(AVATARS_DIR, demo.avatar));
     const avatarKey = `installers/${installerId}/avatar-${hashedName(demo.avatar, avatarData)}`;
-    await writeFile(join(mediaRoot, avatarKey), avatarData);
+    await saveMedia(avatarKey, avatarData);
 
     const installer = {
       id: installerId,
@@ -116,7 +122,7 @@ async function main() {
       if (!width || !height) throw new Error(`Could not read the size of ${source}`);
 
       const storageKey = `installers/${installerId}/${hashedName(photo.file, data)}`;
-      await writeFile(join(mediaRoot, storageKey), data);
+      await saveMedia(storageKey, data);
 
       await db.insert(schema.installerPhotos).values({
         id: `demo-photo-${number}-${photoIndex + 1}`,
