@@ -27,7 +27,7 @@ export default async function HomePage() {
   const highlightPrice = highlight ? installedPriceCents(highlight) : null;
 
   // The short version of /como-funciona, each step with the screen where it happens.
-  // The icons are for the "antes" version of the tweak (see lib/tweaks.ts).
+  // The icons go on both versions of the tweak: the cards ("antes") and beside each title ("ahora").
   const steps: (HowItWorksStep & { icon: LucideIcon })[] = [
     {
       icon: AirVent,
@@ -206,7 +206,7 @@ export default async function HomePage() {
                   }
                 />
               </div>
-              <StepColumns steps={steps} columns={3} />
+              <StepColumns steps={steps} columns={3} showIcons />
             </section>
           }
         />

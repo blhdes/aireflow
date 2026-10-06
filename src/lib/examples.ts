@@ -13,14 +13,17 @@ export const EXAMPLE_CUSTOMER = { firstName: "Laura", fullName: "Laura Pérez", 
 
 export const EXAMPLE_ADDRESS = { address: "Carrer Major 12", postalCode: "08201", city: "Sabadell" };
 
-/** Shown as "Perfil de demostración", like the demo profiles in the directory. */
+/**
+ * Shown as "Perfil de demostración", like the demo profiles in the directory. Their pictures are
+ * copies of the demo seed's (`scripts/demo-photos/avatars/`, credits there).
+ */
 export const EXAMPLE_TECHNICIANS: InstallerCandidate[] = [
   {
     id: "ejemplo-laia-sallares",
     slug: "laia-sallares",
     kind: "autonomo",
     businessName: "Laia Sallarès",
-    avatarUrl: null,
+    avatarUrl: "/examples/laia-sallares.webp",
     baseCity: "Sabadell",
     rating: 4.9,
     reviewCount: 6,
@@ -33,7 +36,7 @@ export const EXAMPLE_TECHNICIANS: InstallerCandidate[] = [
     slug: "climatitzacio-vilaro",
     kind: "empresa",
     businessName: "Climatització Vilaró",
-    avatarUrl: null,
+    avatarUrl: "/examples/climatitzacio-vilaro.webp",
     baseCity: "Barcelona",
     rating: 4.7,
     reviewCount: 9,

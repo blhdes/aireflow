@@ -17,7 +17,7 @@ export const TWEAK_COPY: Record<TweakId, { label: string } & Record<TweakVersion
   portada: {
     label: "Portada · Cómo funciona",
     antes: "Tarjetas con iconos.",
-    ahora: "Maquetas de las pantallas.",
+    ahora: "Maquetas de las pantallas, con los iconos junto a cada título.",
   },
   pagina: {
     label: "Página «Cómo funciona»",

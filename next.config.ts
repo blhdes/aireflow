@@ -5,9 +5,10 @@ const nextConfig: NextConfig = {
   // everything that depends on the request (cookies, params) streams in.
   cacheComponents: true,
   images: {
-    // Only our own product photos and installer uploads can be optimized.
+    // Only our own product photos, installer uploads and the miniatures' example pictures.
     localPatterns: [
       { pathname: "/products/**", search: "" },
+      { pathname: "/examples/**", search: "" },
       { pathname: "/media/**", search: "" },
     ],
   },

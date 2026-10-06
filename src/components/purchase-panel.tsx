@@ -54,7 +54,7 @@ export function PurchasePanel({ offers, installCents, defaultOfferId }: Purchase
                 <span className="text-sm font-medium">{offer.providerName}</span>
                 <span className="text-xs text-ink-faint">
                   {available
-                    ? `Instalación en ${pluralize(offer.leadDays, "día", "días")} · ${offer.region}`
+                    ? `Instalación en ${pluralize(offer.leadDays, "día", "días")} · Almacén en ${offer.region}`
                     : "Sin stock"}
                 </span>
               </span>
@@ -62,6 +62,10 @@ export function PurchasePanel({ offers, installCents, defaultOfferId }: Purchase
             </label>
           );
         })}
+        {/* Only the price and the wait change: picking the cheapest is never the riskier choice. */}
+        <p className="mt-2 px-4 text-xs text-pretty text-ink-faint">
+          Con cualquiera de ellos, el mismo equipo nuevo y la misma garantía oficial.
+        </p>
       </fieldset>
 
       {selected && (

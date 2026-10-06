@@ -20,10 +20,14 @@ const INSTALL_CENTS: Record<UnitType, number> = {
   ventilador: 9_500,
 };
 
+/**
+ * Made-up names (searched so they match no real distributor) until real feeds exist. The ids
+ * stay, so offers and past orders keep pointing at them.
+ */
 export const seedProviders: NewProvider[] = [
-  { id: "barcelona", name: "Distribuidor Barcelona", region: "Barcelona" },
-  { id: "valles", name: "Distribuidor Vallès", region: "Sabadell" },
-  { id: "tarragona", name: "Distribuidor Tarragona", region: "Reus" },
+  { id: "barcelona", name: "Clima Llevant Subministres", region: "Barcelona" },
+  { id: "valles", name: "Fredvall Distribució", region: "Sabadell" },
+  { id: "tarragona", name: "Termocamp", region: "Reus" },
 ];
 
 /** Rule of thumb for Spain (about 100 W per m²). Shown as orientative. */

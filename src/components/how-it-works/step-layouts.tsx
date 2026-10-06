@@ -1,9 +1,12 @@
+import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 export type HowItWorksStep = {
   title: string;
   text: string;
+  /** Beside the title when StepColumns gets `showIcons`, like the icon cards it replaced. */
+  icon?: LucideIcon;
   /** A ScreenPreview of the screen where this step happens. */
   preview: ReactNode;
   link?: { href: string; label: string };
@@ -25,13 +28,17 @@ export function StepColumns({
   steps,
   columns,
   headingAs: Heading = "h3",
-}: StepLayoutProps & { columns: keyof typeof COLUMNS }) {
+  showIcons = false,
+}: StepLayoutProps & { columns: keyof typeof COLUMNS; showIcons?: boolean }) {
   return (
     <ol className={`grid gap-x-6 gap-y-14 ${COLUMNS[columns]}`}>
-      {steps.map((step) => (
+      {steps.map(({ icon: Icon, ...step }) => (
         <li key={step.title} className="flex flex-col gap-3 md:row-span-3 md:grid md:grid-rows-subgrid">
           <div className="mb-3">{step.preview}</div>
-          <Heading className="text-lg font-medium tracking-tight text-balance">{step.title}</Heading>
+          <Heading className="flex items-center gap-2.5 text-lg font-medium tracking-tight text-balance">
+            {showIcons && Icon && <Icon aria-hidden="true" className="size-5 shrink-0 text-mist-deep" />}
+            {step.title}
+          </Heading>
           <p className="text-sm text-pretty text-ink-soft">{step.text}</p>
         </li>
       ))}
