@@ -13,7 +13,7 @@ import { buttonStyles, container, eyebrow, fieldStyles } from "@/lib/styles";
 
 export const metadata: Metadata = {
   title: "Instaladores",
-  description: "Técnicos de aire acondicionado verificados, con fotos de sus trabajos y reseñas de clientes.",
+  description: "Técnicos de climatización verificados, con fotos de sus trabajos y reseñas de clientes.",
 };
 
 export default function InstallersPage({ searchParams }: PageProps<"/instaladores">) {

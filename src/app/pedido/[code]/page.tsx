@@ -4,14 +4,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { InstallerAvatar } from "@/components/installer-avatar";
+import { OrderFacts } from "@/components/order-facts";
 import { ReviewForm } from "@/components/review-form";
 import { StatusTimeline } from "@/components/status-timeline";
 import { requireSession } from "@/lib/auth";
-import { INSTALL_WINDOW_LABELS } from "@/lib/domain";
-import { formatDateTime, formatEuros, formatIsoDate } from "@/lib/format";
+import type { OrderStatus } from "@/lib/domain";
 import { ORDER_CODE_PATTERN } from "@/lib/order-code";
 import { mediaUrl } from "@/lib/installers";
-import { getOrderByCode, type OrderWithItems } from "@/lib/orders";
+import { getOrderByCode } from "@/lib/orders";
 import { buttonStyles, container, eyebrow } from "@/lib/styles";
 
 export const metadata: Metadata = {
@@ -26,6 +26,22 @@ const SUPPORT_TOPICS: { icon: LucideIcon; label: string }[] = [
   { icon: CalendarClock, label: "Revisiones" },
   { icon: Wrench, label: "Reparaciones" },
 ];
+
+const INSTALLED_TEXT = "Esta página es el historial de tu equipo de por vida.";
+
+/** What the customer reads at the top, depending on how far the order has gone. */
+const CUSTOMER_HEADINGS: Record<OrderStatus, { title: (firstName: string) => string; text: string }> = {
+  recibido: {
+    title: (firstName) => `Gracias, ${firstName}. Hemos recibido tu pedido.`,
+    text: "Te llamaremos para confirmar la fecha. Esta página es el historial de tu equipo: aquí verás cada paso.",
+  },
+  instalacion_programada: {
+    title: (firstName) => `${firstName}, tu instalación está programada.`,
+    text: "Tu técnico ya tiene asignada la instalación. Esta página es el historial de tu equipo: aquí verás cada paso.",
+  },
+  instalado: { title: (firstName) => `${firstName}, tu equipo ya está instalado.`, text: INSTALLED_TEXT },
+  en_seguimiento: { title: (firstName) => `${firstName}, tu equipo ya está instalado.`, text: INSTALLED_TEXT },
+};
 
 export default function OrderPage({ params }: PageProps<"/pedido/[code]">) {
   return (
@@ -52,18 +68,17 @@ async function OrderDetails({ params }: Pick<PageProps<"/pedido/[code]">, "param
 
   const firstName = order.customerName.split(" ")[0];
   const installed = order.status === "instalado" || order.status === "en_seguimiento";
+  const heading = CUSTOMER_HEADINGS[order.status];
 
   return (
     <div className="flex flex-col gap-10">
       <header className="flex max-w-2xl flex-col gap-3">
         <p className={eyebrow}>Pedido {order.code}</p>
         <h1 className="text-4xl font-semibold tracking-tight text-balance">
-          {isCustomer ? `Gracias, ${firstName}. Hemos recibido tu pedido.` : `Pedido de ${order.customerName}`}
+          {isCustomer ? heading.title(firstName) : `Pedido de ${order.customerName}`}
         </h1>
         <p className="text-pretty text-ink-soft">
-          {isCustomer
-            ? "Te llamaremos para confirmar la fecha. Esta página es el historial de tu equipo: aquí verás cada paso."
-            : `Teléfono del cliente: ${order.phone}`}
+          {isCustomer ? heading.text : `Teléfono del cliente: ${order.phone}`}
         </p>
       </header>
 
@@ -115,9 +130,11 @@ async function OrderDetails({ params }: Pick<PageProps<"/pedido/[code]">, "param
 
           <section className="glass flex flex-col gap-4 rounded-3xl p-6 sm:p-8">
             <h2 className={eyebrow}>Asistencia</h2>
+            {/* Registering incidents isn't built yet, so the copy never promises it's already here. */}
             <p className="text-sm text-pretty text-ink-soft">
-              Cuando tu equipo esté instalado, desde aquí podrás registrar averías, dudas y revisiones.
-              Todo queda en el historial del equipo, también las reparaciones.
+              {installed
+                ? "Pronto podrás registrar desde aquí averías, dudas y revisiones. Todo quedará en el historial del equipo, también las reparaciones."
+                : "Cuando tu equipo esté instalado, desde aquí podrás registrar averías, dudas y revisiones. Todo queda en el historial del equipo, también las reparaciones."}
             </p>
             <ul className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
               {SUPPORT_TOPICS.map(({ icon: Icon, label }) => (
@@ -140,55 +157,3 @@ async function OrderDetails({ params }: Pick<PageProps<"/pedido/[code]">, "param
   );
 }
 
-function OrderFacts({ order }: { order: OrderWithItems }) {
-  return (
-    <aside className="glass flex flex-col gap-8 rounded-3xl p-6 lg:sticky lg:top-24">
-      <section className="flex flex-col gap-2 text-sm">
-        <h2 className={eyebrow}>Instalación</h2>
-        <p>{order.address}</p>
-        <p>
-          {order.postalCode} {order.city}
-        </p>
-        <p className="text-ink-soft">
-          Preferencia: {formatIsoDate(order.preferredDate)}, {INSTALL_WINDOW_LABELS[order.installWindow].toLowerCase()}
-        </p>
-        {order.notes && <p className="text-ink-soft">Notas: {order.notes}</p>}
-      </section>
-
-      <section className="flex flex-col gap-3 text-sm">
-        <h2 className={eyebrow}>Equipos</h2>
-        <ul className="flex flex-col gap-3">
-          {order.items.map((item) => (
-            <li key={item.id} className="flex justify-between gap-4">
-              <span>
-                {item.quantity} × {item.productName}
-                <span className="block text-xs text-ink-faint">{item.providerName}</span>
-              </span>
-              <span className="tabular-nums">
-                {formatEuros((item.unitPriceCents + item.unitInstallCents) * item.quantity)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <dl className="flex flex-col gap-2 text-sm">
-        <div className="flex justify-between gap-4 text-ink-soft">
-          <dt>Equipos</dt>
-          <dd className="tabular-nums">{formatEuros(order.equipmentCents)}</dd>
-        </div>
-        <div className="flex justify-between gap-4 text-ink-soft">
-          <dt>Instalación</dt>
-          <dd className="tabular-nums">{formatEuros(order.installCents)}</dd>
-        </div>
-        <div className="mt-2 flex items-baseline justify-between gap-4">
-          <dt className="font-medium">Total</dt>
-          <dd className="text-2xl font-semibold tracking-tight tabular-nums">{formatEuros(order.totalCents)}</dd>
-        </div>
-        <p className="text-right text-xs text-ink-faint">IVA incluido · pago pendiente de confirmar fecha</p>
-      </dl>
-
-      <p className="text-xs text-ink-faint">Pedido realizado el {formatDateTime(order.createdAt)}.</p>
-    </aside>
-  );
-}

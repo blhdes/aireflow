@@ -12,7 +12,7 @@ export function SiteFooter() {
           <Link href="/" aria-label="Aireflow, inicio" className="text-ink">
             <span aria-hidden="true" className="wordmark h-[18px]" />
           </Link>
-          <p>Aire acondicionado con instalación y seguimiento de por vida.</p>
+          <p>Aire acondicionado y ventiladores de techo, con instalación y seguimiento de por vida.</p>
           <p>Instalamos en {servedProvincesText}.</p>
           <p className="flex gap-4">
             <Link href="/catalogo" className={footerLink}>

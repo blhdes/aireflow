@@ -26,7 +26,8 @@ import { buttonStyles, container, eyebrow } from "@/lib/styles";
 
 export const metadata: Metadata = {
   title: "Alta de instaladores",
-  description: "Recibe instalaciones de aire acondicionado en tu zona y construye tu reputación con reseñas reales.",
+  description:
+    "Recibe instalaciones de aire acondicionado y ventiladores de techo en tu zona y construye tu reputación con reseñas reales.",
 };
 
 const BENEFITS = [

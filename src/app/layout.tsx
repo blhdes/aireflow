@@ -12,11 +12,11 @@ const geistSans = Geist({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: {
-    default: "Aireflow · Aire acondicionado con instalación y seguimiento",
+    default: "Aireflow · Aire acondicionado y ventiladores con instalación",
     template: "%s · Aireflow",
   },
   description:
-    "Compara aires acondicionados de varios distribuidores, cómpralos con la instalación incluida y ten un historial de por vida para cada avería, duda o revisión.",
+    "Compara aires acondicionados y ventiladores de techo de varios distribuidores, cómpralos con la instalación incluida y ten un historial de por vida para cada avería, duda o revisión.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

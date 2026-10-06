@@ -41,9 +41,9 @@ export default async function HomePage() {
     <>
       <section className={`${container} grid items-center gap-10 pt-16 pb-20 lg:grid-cols-[1.1fr_1fr] lg:pt-24`}>
         <div className="flex flex-col items-start gap-6">
-          <p className={eyebrow}>Aire acondicionado con instalación</p>
+          <p className={eyebrow}>Aire acondicionado y ventiladores de techo</p>
           <h1 className="max-w-xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-            Tu aire acondicionado, instalado y atendido de por vida.
+            Tu equipo de climatización, instalado y atendido de por vida.
           </h1>
           <p className="max-w-lg text-lg text-pretty text-ink-soft">
             Compara modelos de varios distribuidores, cómpralo con la instalación incluida y ten un

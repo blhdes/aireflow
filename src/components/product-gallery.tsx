@@ -39,11 +39,13 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
                 index === activeIndex ? "ring-2 ring-mist-deep" : "opacity-70 hover:opacity-100"
               }`}
             >
+              {/* Thumbnails sit right under the main photo, so they load right away too. */}
               <Image
                 src={image.src}
                 alt=""
                 width={image.width}
                 height={image.height}
+                loading="eager"
                 sizes="96px"
                 className="h-auto w-full"
               />
