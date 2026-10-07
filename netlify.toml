@@ -1,0 +1,7 @@
+# Build command, publish folder and plugin are set in the Netlify UI.
+
+[build.environment]
+  # Turbopack's build cache stores the env values it read (to know when to rebuild), so
+  # Netlify's secrets scan flags BETTER_AUTH_SECRET there. The cache is never published or
+  # sent to browsers; everything else is still scanned.
+  SECRETS_SCAN_OMIT_PATHS = ".netlify/.next/cache/**,.next/cache/**"
